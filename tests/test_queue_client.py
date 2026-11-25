@@ -561,6 +561,48 @@ async def test_suspended_64_marks_account_inactive(client_fixture: CF):
     await client.__aexit__(None, None, None)
 
 
+def closed_gate(name: str) -> dict:
+    msg = (
+        f"InvalidArgument: ProductDisabled: Closed gate stopped execution of the pipeline ({name})"
+    )
+    return {"errors": [{"code": -1, "message": msg}]}
+
+
+async def test_suspended_users_search_gate_restricts_account_and_rotates(client_fixture: CF):
+    pool, client, mock = client_fixture
+    async with client:
+        mock.add_response(json=closed_gate("LatestTabSrpDenySuspendedUsers"))
+        mock.add_response(json={"ok": True})
+        rep = await client.get(URL)
+        assert rep is not None and rep.json() == {"ok": True}
+        assert getattr(rep, "__username") == "user2"
+
+    accounts = {x.username: x for x in await pool.get_all()}
+    assert accounts["user1"].restricted and accounts["user1"].active
+    assert not accounts["user1"].locks
+    assert not accounts["user2"].restricted
+
+    mock.add_response(json={"profile": True})
+    async with QueueClient(pool, "UserByScreenName") as other:
+        rep = await other.get(URL)
+        assert rep is not None and rep.json() == {"profile": True}
+        assert getattr(rep, "__username") == "user1"
+
+
+async def test_other_closed_gate_is_not_a_suspension(client_fixture: CF):
+    # another gate may be closed for every account, so it must not disable the pool
+    pool, client, mock = client_fixture
+    await client.__aenter__()
+
+    mock.add_response(json=closed_gate("LatestTabSrpOff"))
+
+    with pytest.raises(ApiError, match="LatestTabSrpOff"):
+        await client.get(URL)
+    assert all(x.active and not x.restricted for x in await pool.get_all())
+
+    await client.__aexit__(None, None, None)
+
+
 async def test_ban_32_marks_account_inactive(client_fixture: CF):
     pool, client, mock = client_fixture
     await client.__aenter__()
