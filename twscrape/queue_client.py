@@ -24,9 +24,7 @@ from .xclid import XClIdAccountError, XClIdGen, XClIdParseError
 
 ReqParams = dict[str, str | int] | None
 MISSING_FEATURES_RE = re.compile(r"The following features cannot be null: ([^;]+)")
-SUSPENDED_SEARCH_GATE = (
-    "Closed gate stopped execution of the pipeline (LatestTabSrpDenySuspendedUsers)"
-)
+SUSPENDED_SEARCH_GATE = "LatestTabSrpDenySuspendedUsers"
 TMP_TS = utc.now().isoformat().split(".")[0].replace("T", "_").replace(":", "-")[0:16]
 VERIFY_CREDENTIALS_URL = "https://api.x.com/1.1/account/verify_credentials.json"
 UNLISTED_QUEUE_LOCK = 24 * 60 * 60  # suspended account refused on a queue not in RESTRICTED_QUEUES
@@ -363,7 +361,7 @@ class QueueClient:
         if (
             self.queue == "SearchTimeline"
             and self.ctx is not None
-            and any(SUSPENDED_SEARCH_GATE in error for error in errors)
+            and SUSPENDED_SEARCH_GATE in err_msg
         ):
             await self.pool.mark_restricted(self.ctx.acc.username)
             logger.warning(f"Account suspended by X, marked restricted: {request_log}")
