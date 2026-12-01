@@ -341,6 +341,8 @@ Rate limits are tracked per account and per endpoint. When an account is limited
 
 X suspends some accounts into a read-only mode: they still work on most operations, but `SearchTimeline`, `UsersByRestIds` and `ListLatestTweetsTimeline` answer them with a 404. After three 404s in a row on any operation, twscrape asks X whether the account is suspended; if so, it marks the account `restricted`, no longer uses it for those operations, and tries another active account. `twscrape reactivate` clears the mark.
 
+When `SearchTimeline` explicitly rejects a suspended account with the `LatestTabSrpDenySuspendedUsers` error, twscrape applies the same restriction immediately.
+
 `user_tweets` and `user_tweets_and_replies` are limited by X/Twitter to about 3200 tweets.
 
 ## Proxy
