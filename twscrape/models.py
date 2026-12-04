@@ -548,12 +548,15 @@ class Tweet(JSONTrait):
 @dataclass(kw_only=True)
 class _MediaMeta(JSONTrait):
     # fields shared by photos, videos and gifs
-    # t.co link X puts in the tweet text for the media, distinct from the media file URL
-    shortUrl: str | None = None
-    # page the t.co link opens: the media on the tweet that uploaded it
-    expandedUrl: str | None = None
-    id: int | None = None
-    id_str: str | None = None
+    # the media ID: like a tweet's id_str, X sends it on every media
+    id: int
+    id_str: str
+    # t.co link X puts in the tweet text for the media, distinct from the media file URL.
+    # Empty on a unified card's media, as X sends it: not linked from the tweet text
+    shortUrl: str
+    # page the t.co link opens: the media on the tweet that uploaded it.
+    # Empty on a unified card's media, as X sends it: not linked from the tweet text
+    expandedUrl: str
     # tweet and author the media comes from, when the tweet reuses another tweet's media
     sourceTweetId: int | None = None
     sourceTweetIdStr: str | None = None
@@ -567,10 +570,10 @@ class _MediaMeta(JSONTrait):
     @staticmethod
     def parse_meta(obj: dict) -> dict[str, Any]:
         return {
-            "shortUrl": obj.get("url"),
-            "expandedUrl": obj.get("expanded_url"),
-            "id": int_or(obj, "id_str"),
-            "id_str": obj.get("id_str"),
+            "shortUrl": obj["url"],
+            "expandedUrl": obj["expanded_url"],
+            "id": int(obj["id_str"]),
+            "id_str": obj["id_str"],
             "sourceTweetId": int_or(obj, "source_status_id_str"),
             "sourceTweetIdStr": obj.get("source_status_id_str"),
             "sourceUserId": int_or(obj, "source_user_id_str"),
@@ -618,14 +621,11 @@ class MediaAnimated(_MediaMeta):
 
     @staticmethod
     def parse(obj: dict):
-        try:
-            return MediaAnimated(
-                thumbnailUrl=obj["media_url_https"],
-                videoUrl=obj["video_info"]["variants"][0]["url"],
-                **_MediaMeta.parse_meta(obj),
-            )
-        except KeyError:
-            return None
+        return MediaAnimated(
+            thumbnailUrl=obj["media_url_https"],
+            videoUrl=obj["video_info"]["variants"][0]["url"],
+            **_MediaMeta.parse_meta(obj),
+        )
 
 
 @dataclass
@@ -657,23 +657,35 @@ class Media(JSONTrait):
 
         for x in get_or(obj, "extended_entities.media", []):
             if x["type"] == "video":
-                if video := MediaVideo.parse(x):
-                    videos.append(video)
+                videos.append(MediaVideo.parse(x))
                 continue
 
             if x["type"] == "photo":
-                if photo := MediaPhoto.parse(x):
-                    photos.append(photo)
+                photos.append(MediaPhoto.parse(x))
                 continue
 
             if x["type"] == "animated_gif":
-                if animated_gif := MediaAnimated.parse(x):
-                    animated.append(animated_gif)
+                animated.append(MediaAnimated.parse(x))
                 continue
 
             logger.warning(f"Unknown media type: {x['type']}: {json.dumps(x)}")
 
         return Media(photos=photos, videos=videos, animated=animated)
+
+
+@dataclass
+class CardImage(JSONTrait):
+    # an image of a card's binding values (`image_value`): not a media entity, no ID nor t.co
+    url: str
+    width: int
+    height: int
+    alt: str | None = None
+
+    @staticmethod
+    def parse(obj: dict):
+        return CardImage(
+            url=obj["url"], width=obj["width"], height=obj["height"], alt=obj.get("alt")
+        )
 
 
 @dataclass
@@ -687,7 +699,8 @@ class SummaryCard(Card):
     description: str
     vanityUrl: str
     url: str
-    photo: MediaPhoto | None = None
+    # a unified card carries a media entity, the other summary cards a binding image
+    photo: MediaPhoto | CardImage | None = None
     video: MediaVideo | None = None
     _type: str = "summary"
 
@@ -704,7 +717,7 @@ class PollCard(Card):
     finished: bool
     videoUrl: str | None = None
     durationSeconds: int | None = None
-    photo: MediaPhoto | None = None
+    photo: CardImage | None = None
     _type: str = "poll"
 
 
@@ -712,7 +725,7 @@ class PollCard(Card):
 class BroadcastCard(Card):
     title: str
     url: str
-    photo: MediaPhoto | None = None
+    photo: CardImage | None = None
     _type: str = "broadcast"
 
 
@@ -747,7 +760,7 @@ class LiveEventCard(Card):
     eventId: str | None = None
     subtitle: str | None = None
     category: str | None = None
-    photo: MediaPhoto | None = None
+    photo: CardImage | None = None
     _type: str = "live_event"
 
 
@@ -759,7 +772,7 @@ class PromoVideoConvoCard(Card):
     videoUrl: str | None = None
     durationSeconds: int | None = None
     ctas: list[str] = field(default_factory=list)
-    photo: MediaPhoto | None = None
+    photo: CardImage | None = None
     _type: str = "promo_video_convo"
 
 
@@ -769,7 +782,7 @@ class PromoImageConvoCard(Card):
     thankYouText: str | None = None
     thankYouUrl: str | None = None
     ctas: list[str] = field(default_factory=list)
-    photo: MediaPhoto | None = None
+    photo: CardImage | None = None
     _type: str = "promo_image_convo"
 
 
@@ -780,7 +793,7 @@ class AppCard(Card):
     description: str | None = None
     starRating: float | None = None
     numRatings: int | None = None
-    photo: MediaPhoto | None = None
+    photo: CardImage | None = None
     _type: str = "app"
 
 
@@ -894,7 +907,7 @@ def _parse_card_get_num(
 def _parse_card_get_photo(values: list[dict], key: str):
     for x in values:
         if x["key"] == key and x["value"]["type"] == "IMAGE":
-            return MediaPhoto(url=x["value"]["image_value"]["url"])
+            return CardImage.parse(x["value"]["image_value"])
     return None
 
 
@@ -923,7 +936,7 @@ def _parse_card_extract_largest_photo(values: list[dict]):
     photos = sorted(photos, key=lambda x: x["value"]["image_value"]["height"], reverse=True)
     values = [x for x in values if x["value"]["type"] != "IMAGE"]
     if photos:
-        return MediaPhoto(url=photos[0]["value"]["image_value"]["url"]), values
+        return CardImage.parse(photos[0]["value"]["image_value"]), values
     else:
         return None, values
 

@@ -13,6 +13,7 @@ from twscrape.models import (
     Article,
     AudiospaceCard,
     BroadcastCard,
+    CardImage,
     LiveEventCard,
     MediaAnimated,
     MediaPhoto,
@@ -228,26 +229,37 @@ def check_user(doc: User):
     assert str(doc.id) in txt
 
 
-def check_media(doc: MediaPhoto | MediaVideo | MediaAnimated):
-    assert doc.shortUrl is None or re.fullmatch(r"https://t\.co/[A-Za-z0-9]+", doc.shortUrl)
-    # a shared media can keep the share link's query, e.g. `?a=...&s=46`
-    assert doc.expandedUrl is None or re.fullmatch(
-        r"https://(twitter|x)\.com/\w+/status/\d+/(photo|video)/\d+(\?\S+)?", doc.expandedUrl
-    )
+def check_media(doc: MediaPhoto | MediaVideo | MediaAnimated, in_card: bool = False):
+    if in_card:
+        # a unified card's media is not linked from the tweet text: X sends its links empty
+        assert doc.shortUrl == ""
+        assert doc.expandedUrl == ""
+    else:
+        assert re.fullmatch(r"https://t\.co/[A-Za-z0-9]+", doc.shortUrl)
+        # a shared media can keep the share link's query, e.g. `?a=...&s=46`
+        assert re.fullmatch(
+            r"https://(twitter|x)\.com/\w+/status/\d+/(photo|video)/\d+(\?\S+)?",
+            doc.expandedUrl,
+        )
     # a reused media links to the tweet that uploaded it
-    if doc.expandedUrl is not None and doc.sourceTweetId is not None:
+    if doc.sourceTweetId is not None:
         assert f"/status/{doc.sourceTweetId}/" in doc.expandedUrl
-    assert isinstance(doc.id, int)
     assert str(doc.id) == doc.id_str
 
-    # X sends the source tweet and its author together, or neither
-    assert (doc.sourceTweetId is None) == (doc.sourceUserId is None)
-    if doc.sourceTweetId is not None:
-        assert str(doc.sourceTweetId) == doc.sourceTweetIdStr
+    if in_card:
+        # the recorded unified card media names a source user, with no source tweet
+        assert doc.sourceTweetId is None
+        assert doc.sourceTweetIdStr is None
         assert str(doc.sourceUserId) == doc.sourceUserIdStr
     else:
-        assert doc.sourceTweetIdStr is None
-        assert doc.sourceUserIdStr is None
+        # X sends the source tweet and its author together, or neither
+        assert (doc.sourceTweetId is None) == (doc.sourceUserId is None)
+        if doc.sourceTweetId is not None:
+            assert str(doc.sourceTweetId) == doc.sourceTweetIdStr
+            assert str(doc.sourceUserId) == doc.sourceUserIdStr
+        else:
+            assert doc.sourceTweetIdStr is None
+            assert doc.sourceUserIdStr is None
     # the source author's username comes with the source user, when X sends its profile
     assert doc.sourceUsername is None or (
         doc.sourceUserId is not None and re.fullmatch(r"\w+", doc.sourceUsername)
@@ -680,7 +692,6 @@ def test_media_own_upload(fixture, twid, kind, media_id, short_url, size):
     tweets = {x.id: x for x in parse_tweets(fake_rep(fixture).json())}
     media = getattr(tweets[twid].media, kind)[0]
     assert media.shortUrl == short_url
-    assert media.expandedUrl is not None
     assert f"/status/{twid}/" in media.expandedUrl
     assert media.id == media_id
     assert media.id_str == str(media_id)
@@ -724,11 +735,56 @@ def recorded_media():
     return items
 
 
+@pytest.mark.parametrize("key", ["id_str", "url", "expanded_url", "media_url_https", "video_info"])
+def test_media_without_a_key_x_always_sends_is_a_parse_error(key):
+    # X sends the media ID, the t.co link with its target and the file URLs on every media entity
+    parsers = {"photo": MediaPhoto, "video": MediaVideo, "animated_gif": MediaAnimated}
+    seen = set()
+    for obj, _, _ in recorded_media():
+        for x in obj["extended_entities"]["media"]:
+            if x["type"] in seen or key not in x:
+                continue
+            seen.add(x["type"])
+            with pytest.raises(KeyError):
+                parsers[x["type"]].parse({k: v for k, v in x.items() if k != key})
+    # a photo has no video_info
+    assert seen == (set(parsers) - {"photo"} if key == "video_info" else set(parsers))
+
+
+def test_card_images_are_binding_images():
+    # a card's image is a binding value (url, width, height, sometimes alt), not a media entity
+    photos = [
+        getattr(t.card, "photo", None)
+        for name in sorted(os.listdir(DATA_DIR))
+        for t in parse_tweets(fake_rep(name).json())
+    ]
+    images = [x for x in photos if isinstance(x, CardImage)]
+    assert len(images) > 0
+    for x in images:
+        assert x.url.startswith("https://")
+        assert x.width > 0 and x.height > 0
+    assert any(x.alt for x in images)
+    # only a unified card carries a media entity
+    for x in photos:
+        if isinstance(x, MediaPhoto):
+            check_media(x, in_card=True)
+
+
+def test_unified_card_media_is_a_media_entity():
+    # a unified card carries media entities (ID, file URLs), referenced by its media components
+    tweets = {x.id: x for x in parse_tweets(fake_rep("card_summary").json())}
+    card = tweets[1696922210588410217].card
+    assert isinstance(card, SummaryCard)
+    assert card.video is not None
+    check_media(card.video, in_card=True)
+    assert card.video.id_str == "1696919248436670464"
+    assert card.video.variants
+
+
 def test_media_short_url_in_tweet_text():
     # X appends the media's t.co to the legacy text. A long tweet's rawContent is its note text,
     # and X puts the link in one of the two: the legacy text may be cut before it
     for obj, doc, x in recorded_media():
-        assert x.shortUrl is not None
         found = [x.shortUrl in obj["full_text"], x.shortUrl in doc.rawContent]
         assert any(found) if "note_tweet" in obj else all(found)
 
@@ -736,7 +792,6 @@ def test_media_short_url_in_tweet_text():
 def test_media_dimensions_on_every_recorded_media():
     for _, _, x in recorded_media():
         check_media(x)
-        assert x.expandedUrl is not None
         assert x.width is not None
         assert x.height is not None
 
