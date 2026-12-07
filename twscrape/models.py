@@ -982,6 +982,10 @@ def _parse_card(obj: dict, url: str):
             logger.debug(f"[Card] Multiple media entities: {json.dumps(me, indent=2)}")
 
         me = me[0] if me else {}
+        # The media ID of a card is its `id`: on a trending card (media_with_details_horizontal,
+        # linking to x.com/i/trending/), X sends the image URL as `id_str`
+        if me:
+            me = {**me, "id_str": str(me["id"])}
 
         title = get_or(co, "details_1.data.title.content", "")
         description = get_or(co, "details_1.data.subtitle.content", "")

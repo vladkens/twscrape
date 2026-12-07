@@ -781,6 +781,21 @@ def test_unified_card_media_is_a_media_entity():
     assert card.video.variants
 
 
+def test_trending_card_media_id_from_id():
+    # X sends the image URL as id_str on a trending card's media; its id is the media ID
+    with open(os.path.join(DATA_DIR, "_card_unified_trending.json")) as fp:
+        obj = json.load(fp)
+    card = models._parse_card(obj, "")
+    assert isinstance(card, SummaryCard)
+    assert card.photo is not None
+    assert card.photo.id == 1683353770267234304
+    assert card.photo.id_str == "1683353770267234304"
+    assert card.photo.url == "https://pbs.twimg.com/media/F1x5VdQX0AA9Sgt.jpg"
+    # its links are as X sends them: the image URL, no display link
+    assert card.photo.shortUrl == card.photo.url
+    assert card.photo.expandedUrl == ""
+
+
 def test_media_short_url_in_tweet_text():
     # X appends the media's t.co to the legacy text. A long tweet's rawContent is its note text,
     # and X puts the link in one of the two: the legacy text may be cut before it
