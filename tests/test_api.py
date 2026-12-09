@@ -7,7 +7,7 @@ import pytest
 
 from twscrape.account import Account
 from twscrape.accounts_pool import NoAccountError
-from twscrape.api import API
+from twscrape.api import API, SEARCH_GQL_FEATURES
 from twscrape.models import parse_tweets
 from twscrape.queue_client import AbortReqError, ApiError
 from twscrape.utils import gather, get_env_bool
@@ -95,6 +95,63 @@ async def test_gql_params(api_mock: API, monkeypatch):
         assert args[0][0][1]["count"] == 100, f"count not changed in {func}"
 
 
+async def test_search_timeline_matches_x_web_request(api_mock: API, monkeypatch):
+    calls = []
+
+    def mock_gql_items(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise MockedError()
+
+    monkeypatch.setattr(api_mock, "_gql_items", mock_gql_items)
+
+    with pytest.raises(MockedError):
+        await gather(api_mock.search("الهام حمیدی", limit=20))
+
+    assert len(calls) == 1
+    args, kwargs = calls[0]
+    assert args[0].endswith("/SearchTimeline")
+    assert args[1] == {
+        "rawQuery": "الهام حمیدی",
+        "count": 20,
+        "product": "Top",
+        "querySource": "typed_query",
+        "withGrokTranslatedBio": True,
+        "withQuickPromoteEligibilityTweetFields": False,
+    }
+    assert kwargs["ft"] == SEARCH_GQL_FEATURES
+    assert kwargs["use_default_features"] is False
+    assert kwargs["toggles"] is None
+    assert kwargs["limit"] == -1
+
+
+async def test_search_timeline_variables_can_be_overridden(api_mock: API, monkeypatch):
+    calls = []
+
+    def mock_gql_items(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise MockedError()
+
+    monkeypatch.setattr(api_mock, "_gql_items", mock_gql_items)
+
+    with pytest.raises(MockedError):
+        await gather(
+            api_mock.search(
+                "python",
+                limit=10,
+                kv={
+                    "product": "Latest",
+                    "count": 40,
+                    "withGrokTranslatedBio": False,
+                },
+            )
+        )
+
+    variables = calls[0][0][1]
+    assert variables["product"] == "Latest"
+    assert variables["count"] == 40
+    assert variables["withGrokTranslatedBio"] is False
+
+
 async def test_trends_timeline_ids(api_mock: API, monkeypatch):
     # X answers an unpadded timelineId with "(-1) Internal server error"
     sent = []
@@ -133,8 +190,11 @@ async def test_article_rich_content_only_in_tweet_details(api_mock: API, monkeyp
             await gather(getattr(api_mock, func)("1", limit=10))
 
     await api_mock.tweet_details(1)
-    rich = [x["toggles"]["withArticleRichContentState"] for x in args]
-    assert rich == [False, False, True]
+    assert [x.get("toggles") for x in args] == [
+        None,  # SearchTimeline mirrors the browser request and omits fieldToggles
+        {"withArticleRichContentState": False},
+        {"withArticleRichContentState": True},
+    ]
 
 
 async def test_users_by_ids_sends_ids_as_strings(api_mock: API, monkeypatch):
