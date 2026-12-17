@@ -459,8 +459,8 @@ class Tweet(JSONTrait):
     possibly_sensitive: bool | None = None
     isQuoteStatus: bool = False
     isTranslatable: bool = False
-    # [start, end] of the part of rawContent X displays (it hides leading reply mentions and
-    # trailing media links); None when X gives no range for rawContent, like a long tweet's note
+    # [start, end] of the part of rawContent X displays; None when X gives no range for
+    # rawContent, like a long tweet's note
     displayTextRange: list[int] | None = None
     inReplyToScreenName: str | None = None
     editControl: dict | None = None
@@ -542,14 +542,12 @@ class Tweet(JSONTrait):
         # issue #42 – restore full rt text
         rt = doc.retweetedTweet
         if rt is not None and doc.rawContent.endswith("…"):
-            prefix = f"RT @{rt.user.username}: "
-            rt_msg = f"{prefix}{rt.rawContent}"
+            rt_msg = f"RT @{rt.user.username}: {rt.rawContent}"
             if doc.rawContent != rt_msg:
                 doc.rawContent = rt_msg
-                # issue #374 – the retweet's own range was computed on its cut text: take the
-                # retweeted tweet's end, past the prefix (from 0, like X's own retweet ranges)
-                rng = rt.displayTextRange
-                doc.displayTextRange = [0, len(prefix) + rng[1]] if rng is not None else None
+                # issue #374 – X's range for a retweet covers its whole text, even what the
+                # retweeted tweet hides, which is in retweetedTweet.displayTextRange
+                doc.displayTextRange = [0, len(rt_msg)]
 
         return doc
 

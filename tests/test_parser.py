@@ -785,7 +785,7 @@ def test_retweet_not_duplicated():
 
 def test_display_text_range_indexes_raw_content():
     # issue #374: displayTextRange slices rawContent. A retweet whose text is rebuilt (#42)
-    # takes the retweeted tweet's range past "RT @user: "; a note text has no range from X
+    # covers it whole, like X's retweet ranges; a note text has no range from X
     rebuilt, notes = 0, 0
     for name in sorted(os.listdir(DATA_DIR)):
         raw = fake_rep(name).json()
@@ -797,10 +797,7 @@ def test_display_text_range_indexes_raw_content():
                 assert doc.displayTextRange is None
             elif rt is not None and doc.rawContent != obj["full_text"]:
                 rebuilt += 1
-                n, rng = len(f"RT @{rt.user.username}: "), rt.displayTextRange
-                assert doc.displayTextRange == (None if rng is None else [0, n + rng[1]])
-                if rng is not None:
-                    assert doc.rawContent[n : n + rng[1]] == rt.rawContent[: rng[1]]
+                assert doc.displayTextRange == [0, len(doc.rawContent)]
             else:
                 assert doc.displayTextRange == obj.get("display_text_range")
             shown = doc.displayTextRange
