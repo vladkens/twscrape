@@ -157,6 +157,12 @@ def test_script_list_combines_direct_and_reconstructed_urls():
     ]
 
 
+def test_script_list_keeps_direct_responsive_web_url_with_tilde():
+    url = "https://abs.twimg.com/responsive-web/client-web/shared~feature.0badca4a.js"
+
+    assert xclid.get_scripts_list(f'<script src="{url}"></script>') == [url]
+
+
 # In the legacy webpack fixtures the name map comes BEFORE the hash map: hash values
 # must be excluded from the name map by format alone, or they overwrite the names.
 def test_legacy_webpack_build_with_7_hex_hashes():

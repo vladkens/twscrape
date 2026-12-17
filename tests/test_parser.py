@@ -35,6 +35,7 @@ from twscrape.models import (
     parse_tweet,
     parse_tweets,
     parse_user,
+    parse_users_by_ids,
 )
 from twscrape.utils import find_obj, get_or, get_typed_object, to_old_rep
 
@@ -247,6 +248,10 @@ def check_media(doc: MediaPhoto | MediaVideo | MediaAnimated):
     else:
         assert doc.sourceTweetIdStr is None
         assert doc.sourceUserIdStr is None
+    # the source author's username comes with the source user, when X sends its profile
+    assert doc.sourceUsername is None or (
+        doc.sourceUserId is not None and re.fullmatch(r"\w+", doc.sourceUsername)
+    )
 
     assert doc.altText is None or isinstance(doc.altText, str)
 
@@ -635,8 +640,19 @@ def test_media_reused_from_another_tweet():
     assert video.sourceTweetIdStr == "1669691294183043074"
     assert video.sourceUserId == 1433745612537741318
     assert video.sourceUserIdStr == "1433745612537741318"
+    # recorded before X sent the source user's profile with the media
+    assert video.sourceUsername is None
     assert video.altText is None
     assert (video.width, video.height) == (1080, 1920)
+
+
+def test_media_reused_source_username():
+    # a retweet's media name the retweeted tweet and its author, with the author's profile
+    tweets = {x.id: x for x in parse_tweets(fake_rep("_retweet_with_photo").json())}
+    photo = tweets[2113002812380520759].media.photos[0]
+    assert photo.sourceTweetIdStr == "2112845768830652490"
+    assert photo.sourceUserIdStr == "1537130875296563200"
+    assert photo.sourceUsername == "JayinKyiv"
 
 
 @pytest.mark.parametrize(
@@ -672,6 +688,7 @@ def test_media_own_upload(fixture, twid, kind, media_id, short_url, size):
     assert media.sourceTweetIdStr is None
     assert media.sourceUserId is None
     assert media.sourceUserIdStr is None
+    assert media.sourceUsername is None
     assert media.altText is None
     assert (media.width, media.height) == size
 
@@ -680,6 +697,7 @@ def test_media_own_upload(fixture, twid, kind, media_id, short_url, size):
     "fixture, kind, attr",
     [
         ("_retweet_with_photo", "photos", "sourceTweetId"),
+        ("_retweet_with_photo", "photos", "sourceUsername"),
         ("manual_tweet_with_video_1", "videos", "sourceTweetId"),
         ("manual_tweet_with_video_2", "videos", "sourceTweetId"),
         ("_tweet_with_gif", "animated", "altText"),
@@ -1416,6 +1434,28 @@ def test_trend_without_name_raises():
         parse_trend(raw)
 
     assert isinstance(exc.value.__cause__, KeyError)
+
+
+def test_users_by_ids_matches_user_lookup():
+    # Each UsersByRestIds entry is shaped as UserByRestId's data.user
+    raw = fake_rep("_users_by_ids_states").json()
+    users = parse_users_by_ids(raw)
+
+    assert len(users) == len(raw["data"]["users"])
+    assert users[0] is not None
+    assert users[0].id == 44196397
+    assert users[0] == parse_user({"data": {"user": raw["data"]["users"][0]}})
+    assert users[1:] == [None, None, None]
+
+
+def test_users_by_ids_parse_failure_raises():
+    # https://github.com/vladkens/twscrape/issues/346
+    # A user X sent but that can't be parsed must not read as "no user"
+    raw = fake_rep("_users_by_ids_states").json()
+    del raw["data"]["users"][0]["result"]["core"]
+
+    with pytest.raises(UserParseError, match="Failed to parse user"):
+        parse_users_by_ids(raw)
 
 
 def test_bot_reply_to_partial_only_operator():

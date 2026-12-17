@@ -168,6 +168,7 @@ user_login = "xdevelopers"
 user_id = 2244994945
 
 await api.user_by_id(user_id)  # User
+await api.users_by_ids([user_id, 783214])  # list[User | None], in request order
 await api.user_by_login(user_login)  # User
 await api.user_about(user_login)  # AccountAbout
 await gather(api.following(user_id, limit=20))  # list[User]
@@ -217,9 +218,9 @@ A failed request raises instead of looking like an empty result:
 - `AbortReqError` when twscrape gives up on a request, for example on an HTML block page, including `GqlFeaturesOutdatedError` when X requires GraphQL features twscrape can't enable
 - `ApiError`, its subclass, when X answers with errors and no data; a busy or timed-out X (`LoadShed`, `DeadlineExceeded`) is retried a few times first
 - `XClIdParseError` when the X client transaction ID can't be generated
-- `ParseError` when `tweet_details()`, `user_about()` or `community_info()` gets the requested object but twscrape can't parse it; its subclass `UserParseError` for `user_by_id()` and `user_by_login()`
+- `ParseError` when `tweet_details()`, `user_about()` or `community_info()` gets the requested object but twscrape can't parse it; its subclass `UserParseError` for `user_by_id()`, `users_by_ids()` and `user_by_login()`
 
-A paginated method raises on the page that failed, after yielding the earlier pages, and skips single items it can't parse. `None` from `tweet_details()`, `user_by_id()`, `user_by_login()`, `user_about()` or `community_info()` means X has no such object (or no account was available and `raise_when_no_account` is off). In the CLI, a failed request exits with code 1 without a traceback.
+A paginated method raises on the page that failed, after yielding the earlier pages, and skips single items it can't parse. `None` from `tweet_details()`, `user_by_id()`, `user_by_login()`, `user_about()` or `community_info()`, or in place of a user in the `users_by_ids()` list, means X has no such object (or no account was available and `raise_when_no_account` is off). In the CLI, a failed request exits with code 1 without a traceback.
 
 ## CLI
 
@@ -237,6 +238,7 @@ twscrape tweet_replies TWEET_ID --limit=20
 twscrape tweet_thread TWEET_ID --limit=20
 twscrape retweeters TWEET_ID --limit=20
 twscrape user_by_id USER_ID
+twscrape users_by_ids USER_ID [USER_ID ...]
 twscrape user_by_login USERNAME
 twscrape user_about USERNAME
 twscrape user_media USER_ID --limit=20
@@ -316,6 +318,7 @@ twscrape stats
 twscrape relogin user1 user2
 twscrape relogin_failed
 twscrape reactivate user1 user2
+twscrape deactivate user1 user2
 twscrape reset_locks
 twscrape delete_inactive
 twscrape del_accounts user1 user2
@@ -324,10 +327,10 @@ twscrape del_accounts user1 user2
 `twscrape accounts` prints the current account state:
 
 ```text
-username  logged_in  active  last_used            total_req  error_msg
-user1     True       True    2023-05-20 03:20:40  100        None
-user2     True       True    2023-05-20 03:25:45  120        None
-user3     False      False   None                 120        Login error
+username  logged_in  active  restricted  last_used            total_req  error_msg
+user1     True       True    False       2023-05-20 03:20:40  100        None
+user2     True       True    True        2023-05-20 03:25:45  120        None
+user3     False      False   False       None                 120        Login error
 ```
 
 ## Limits
@@ -335,6 +338,10 @@ user3     False      False   None                 120        Login error
 `limit` is the target number of parsed objects, not a page size. X/Twitter controls page size per endpoint, so a call can return fewer or more objects than requested.
 
 Rate limits are tracked per account and per endpoint. When an account is limited for one operation, twscrape locks it for that operation until the reset time and tries another active account.
+
+X suspends some accounts into a read-only mode: they still work on most operations, but `SearchTimeline`, `UsersByRestIds` and `ListLatestTweetsTimeline` answer them with a 404. After three 404s in a row on any operation, twscrape asks X whether the account is suspended; if so, it marks the account `restricted`, no longer uses it for those operations, and tries another active account. `twscrape reactivate` clears the mark.
+
+When `SearchTimeline` explicitly rejects a suspended account with the `LatestTabSrpDenySuspendedUsers` error, twscrape applies the same restriction immediately.
 
 `user_tweets` and `user_tweets_and_replies` are limited by X/Twitter to about 3200 tweets.
 

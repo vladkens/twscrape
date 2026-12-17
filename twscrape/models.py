@@ -566,6 +566,7 @@ class _MediaMeta(JSONTrait):
     sourceTweetIdStr: str | None = None
     sourceUserId: int | None = None
     sourceUserIdStr: str | None = None
+    sourceUsername: str | None = None
     altText: str | None = None
     width: int | None = None
     height: int | None = None
@@ -581,6 +582,7 @@ class _MediaMeta(JSONTrait):
             "sourceTweetIdStr": obj.get("source_status_id_str"),
             "sourceUserId": int_or(obj, "source_user_id_str"),
             "sourceUserIdStr": obj.get("source_user_id_str"),
+            "sourceUsername": get_or(obj, "source_user_results.result.core.screen_name"),
             "altText": obj.get("ext_alt_text"),
             "width": int_or(obj, "original_info.width"),
             "height": int_or(obj, "original_info.height"),
@@ -1331,7 +1333,7 @@ ParsedItem = TypeVar("ParsedItem", Tweet, User, Trend)
 
 
 def _parse_items(
-    rep: Response,
+    rep: Response | dict,
     kind: str,
     parser: Callable[[dict, dict], ParsedItem],
     limit: int = -1,
@@ -1423,7 +1425,7 @@ def parse_tweet(rep: Response, twid: int) -> Tweet | None:
         raise ParseError(f"Failed to parse tweet {twid}: {e!r}") from e
 
 
-def parse_user(rep: Response) -> User | None:
+def parse_user(rep: Response | dict) -> User | None:
     # Propagate parsing failures instead of treating them as missing users:
     # https://github.com/vladkens/twscrape/issues/346
     errors: list[Exception] = []
@@ -1440,6 +1442,13 @@ def parse_user(rep: Response) -> User | None:
             raise UserParseError(f"Failed to parse user {user.get('rest_id', '')}")
 
     return None
+
+
+def parse_users_by_ids(rep: Response | dict) -> list[User | None]:
+    # UsersByRestIds answers one entry per requested ID, in request order, each shaped as
+    # UserByRestId's data.user: {} when not found, UserUnavailable when suspended or deactivated
+    res = rep if isinstance(rep, dict) else rep.json()
+    return [parse_user({"data": {"user": x}}) for x in get_or(res, "data.users", [])]
 
 
 def parse_trend(rep: Response) -> Trend | None:
