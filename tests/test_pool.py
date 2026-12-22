@@ -506,4 +506,4 @@ async def test_login_refused_by_x_points_to_cookies(pool_mock: AccountsPool, mon
     monkeypatch.setattr("twscrape.accounts_pool.logger.error", errors.append)
 
     assert await pool_mock.login(await pool_mock.get("user1")) is False
-    assert "twscrape add_cookie" in errors[0]
+    assert "twscrape add_cookie user1" in errors[0]
