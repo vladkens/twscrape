@@ -195,7 +195,11 @@ class AccountsPool:
             return True
         except HttpStatusError as e:
             rep = e.response
-            logger.error(f"Failed to login '{account.username}': {rep.status_code} - {rep.text}")
+            msg = f"Failed to login '{account.username}': {rep.status_code} - {rep.text}"
+            # (366) flow name login is currently not accessible: X refuses password login
+            if '"code":366' in rep.text:
+                msg += f"; set its session from browser cookies instead: twscrape add_cookie {account.username}"
+            logger.error(msg)
             return False
         except Exception as e:
             logger.error(f"Failed to login '{account.username}': {e}")

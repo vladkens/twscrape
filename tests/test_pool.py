@@ -488,3 +488,22 @@ async def test_load_from_file(pool_mock: AccountsPool, tmp_path):
     usernames = {x.username for x in await pool_mock.get_all()}
     assert "user1" in usernames
     assert "user2" in usernames
+
+
+async def test_login_refused_by_x_points_to_cookies(pool_mock: AccountsPool, monkeypatch):
+    from tests.mock_http import _raw
+    from twscrape.http import HttpStatusError, Response
+
+    await pool_mock.add_account("user1", "pass1", "email1", "ep1")
+    text = '{"errors":[{"code":366,"message":"flow name login is currently not accessible"}]}'
+    rep = Response(_raw(status_code=400, text=text))
+
+    async def refuse(account, cfg=None):
+        raise HttpStatusError("400", response=rep)
+
+    errors = []
+    monkeypatch.setattr("twscrape.accounts_pool.login", refuse)
+    monkeypatch.setattr("twscrape.accounts_pool.logger.error", errors.append)
+
+    assert await pool_mock.login(await pool_mock.get("user1")) is False
+    assert "twscrape add_cookie user1" in errors[0]

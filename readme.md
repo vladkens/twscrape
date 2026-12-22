@@ -28,7 +28,7 @@ twscrape uses [curl-cffi](https://github.com/lexiforest/curl_cffi) by default, w
 
 - Search and GraphQL X/Twitter API methods
 - Async/await API for running multiple scrapers concurrently
-- Login flow with optional email verification code retrieval
+- Login flow with optional email verification code retrieval, when X allows password login
 - Cookie-based account setup
 - Saved account sessions and per-account proxies
 - Raw Twitter API responses and parsed SNScrape-compatible models
@@ -279,7 +279,7 @@ twscrape add_accounts ./accounts.txt username:password:email:email_password
 twscrape login_accounts
 ```
 
-`twscrape login_accounts` starts the login flow for each inactive account. If X asks for email verification and `email_password` is available, twscrape tries to read the code through IMAP and saves the resulting cookies for later use.
+`twscrape login_accounts` starts the login flow for each inactive account. If X asks for email verification and `email_password` is available, twscrape tries to read the code through IMAP and saves the resulting cookies for later use. When X refuses password login, the log shows `(366) flow name login is currently not accessible`: add such accounts from browser cookies, see [Start With Cookies](#start-with-cookies).
 
 `line_format` describes how each line is split. Supported tokens:
 
