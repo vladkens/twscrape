@@ -1395,7 +1395,7 @@ def _find_raw_tweet(res: dict, twid: int) -> Any | None:
     return result if result and not unavailable else find_obj(res, by_id)
 
 
-def parse_tweet(rep: Response, twid: int) -> Tweet | None:
+def parse_tweet(rep: Response | dict, twid: int) -> Tweet | None:
     # https://github.com/vladkens/twscrape/issues/348
     res = rep if isinstance(rep, dict) else rep.json()
     obj, errors = to_old_rep_partial(res)
@@ -1416,6 +1416,17 @@ def parse_tweet(rep: Response, twid: int) -> Tweet | None:
     except Exception as e:
         _write_dump("tweet", e, raw, obj)
         raise ParseError(f"Failed to parse tweet {twid}: {e!r}") from e
+
+
+def parse_tweets_by_ids(rep: Response | dict, twids: list[int]) -> list[Tweet | None]:
+    # TweetResultsByRestIds answers one entry per requested ID, in request order, each shaped as
+    # a timeline entry's tweet_results: {} when not found, TweetUnavailable when protected.
+    # Parsed as the entry of the requested tweet: another tweet in its place raises
+    res = rep if isinstance(rep, dict) else rep.json()
+    return [
+        parse_tweet({"entryId": f"tweet-{twid}", "tweet_results": x}, twid)
+        for twid, x in zip(twids, get_or(res, "data.tweetResult", []), strict=True)
+    ]
 
 
 def parse_user(rep: Response | dict) -> User | None:

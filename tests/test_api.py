@@ -151,6 +151,20 @@ async def test_users_by_ids_sends_ids_as_strings(api_mock: API, monkeypatch):
     assert kv == {"userIds": ["44196397", "49074665"]}
 
 
+async def test_tweets_by_ids_sends_ids_as_strings(api_mock: API, monkeypatch):
+    args = []
+
+    async def mock_gql_item(*a, **kw):
+        args.append(a)
+
+    monkeypatch.setattr(api_mock, "_gql_item", mock_gql_item)
+    await api_mock.tweets_by_ids_raw([20, 1649191520250245121])
+
+    op, kv = args[0][:2]
+    assert op.endswith("/TweetResultsByRestIds")
+    assert kv["tweetIds"] == ["20", "1649191520250245121"]
+
+
 async def test_raise_when_no_account(api_mock: API):
     await api_mock.pool.delete_accounts(["user1"])
     assert len(await api_mock.pool.get_all()) == 0
@@ -203,9 +217,14 @@ async def test_users_by_ids_keeps_request_order(api_http):
 @pytest.mark.parametrize("response,tries,error", FAILED_REQUESTS)
 @pytest.mark.parametrize(
     "method,arg",
-    [("user_by_id", 123), ("user_by_login", "someone"), ("users_by_ids", [123, 456])],
+    [
+        ("user_by_id", 123),
+        ("user_by_login", "someone"),
+        ("users_by_ids", [123, 456]),
+        ("tweets_by_ids", [123, 456]),
+    ],
 )
-async def test_user_lookup_raises_when_request_fails(api_http, method, arg, response, tries, error):
+async def test_lookup_raises_when_request_fails(api_http, method, arg, response, tries, error):
     api, mock = api_http
     for _ in range(tries):
         mock.add_response(**response)

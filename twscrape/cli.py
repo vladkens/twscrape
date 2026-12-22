@@ -142,7 +142,7 @@ async def main(args):
             print(to_str(doc))
     else:
         doc = await fn(val)
-        # users_by_ids: one line per requested ID, in request order
+        # users_by_ids, tweets_by_ids: one line per requested ID, in request order
         for x in doc if isinstance(doc, list) else [doc]:
             print(to_str(x))
 
@@ -231,6 +231,7 @@ def run():
 
     c_lim("search", "Search for tweets", "query", "Search query")
     c_one("tweet_details", "Get tweet details", "tweet_id", "Tweet ID", int)
+    c_one("tweets_by_ids", "Get tweets data by IDs", "tweet_ids", "Tweet IDs", int, nargs="+")
     c_lim("tweet_replies", "Get replies  of a tweet", "tweet_id", "Tweet ID", int)
     c_lim("tweet_thread", "Get thread tweets", "tweet_id", "Tweet ID", int)
     c_lim("retweeters", "Get retweeters of a tweet", "tweet_id", "Tweet ID", int)

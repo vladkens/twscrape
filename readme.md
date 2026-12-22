@@ -155,6 +155,7 @@ Tweets:
 tweet_id = 20
 
 await api.tweet_details(tweet_id)  # Tweet
+await api.tweets_by_ids([tweet_id, 1649191520250245121])  # list[Tweet | None], in request order
 await gather(api.tweet_replies(tweet_id, limit=20))  # list[Tweet]
 await gather(api.tweet_thread(tweet_id, limit=20))  # list[Tweet]
 await gather(api.retweeters(tweet_id, limit=20))  # list[User]
@@ -218,9 +219,9 @@ A failed request raises instead of looking like an empty result:
 - `AbortReqError` when twscrape gives up on a request, for example on an HTML block page, including `GqlFeaturesOutdatedError` when X requires GraphQL features twscrape can't enable
 - `ApiError`, its subclass, when X answers with errors and no data; a busy or timed-out X (`LoadShed`, `DeadlineExceeded`) is retried a few times first
 - `XClIdParseError` when the X client transaction ID can't be generated
-- `ParseError` when `tweet_details()`, `user_about()` or `community_info()` gets the requested object but twscrape can't parse it; its subclass `UserParseError` for `user_by_id()`, `users_by_ids()` and `user_by_login()`
+- `ParseError` when `tweet_details()`, `tweets_by_ids()`, `user_about()` or `community_info()` gets the requested object but twscrape can't parse it; its subclass `UserParseError` for `user_by_id()`, `users_by_ids()` and `user_by_login()`
 
-A paginated method raises on the page that failed, after yielding the earlier pages, and skips single items it can't parse. `None` from `tweet_details()`, `user_by_id()`, `user_by_login()`, `user_about()` or `community_info()`, or in place of a user in the `users_by_ids()` list, means X has no such object (or no account was available and `raise_when_no_account` is off). In the CLI, a failed request exits with code 1 without a traceback.
+A paginated method raises on the page that failed, after yielding the earlier pages, and skips single items it can't parse. `None` from `tweet_details()`, `user_by_id()`, `user_by_login()`, `user_about()` or `community_info()`, or in place of an item in the `users_by_ids()` or `tweets_by_ids()` list, means X has no such object (or no account was available and `raise_when_no_account` is off). In the CLI, a failed request exits with code 1 without a traceback.
 
 ## CLI
 
@@ -234,6 +235,7 @@ Commands:
 ```bash
 twscrape search "QUERY" --limit=20
 twscrape tweet_details TWEET_ID
+twscrape tweets_by_ids TWEET_ID [TWEET_ID ...]
 twscrape tweet_replies TWEET_ID --limit=20
 twscrape tweet_thread TWEET_ID --limit=20
 twscrape retweeters TWEET_ID --limit=20
