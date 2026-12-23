@@ -1,0 +1,39 @@
+{
+  "rest_id": "2120899334786965645",
+  "card": {
+    "legacy": {
+      "binding_values": [
+        {
+          "key": "unified_card",
+          "value": {
+            "string_value": "{\"display_options\":{\"hide_bottom_padding\":true},\"component_objects\":{\"media_with_details_horizontal_1\":{\"type\":\"media_with_details_horizontal\",\"data\":{\"media_id\":\"media_1\",\"destination\":\"browser_1\",\"topic_detail\":{\"title\":{\"content\":\"Automattic Launches Spacefast for Easy AI Project Publishing\",\"is_rtl\":false},\"subtitle\":{\"content\":\"Automattic's new Spacefast platform lets users build with their preferred AI tools like Claude or ChatGPT, then instantly publish live sites or apps with hosting, databases, and custom domains handled automatically. It started as a hackathon project by Batuhan \\u0130\\u00e7\\u00f6z, who saw non-technical friends struggling to deploy AI creations, and now runs on the reliable infrastructure powering WordPress.com and Tumblr. Projects stay private by default, support versioning for easy rollbacks, and offer a generous free plan, with paid options from $5 a month for more features.\",\"is_rtl\":false}}}}},\"destination_objects\":{\"browser_1\":{\"type\":\"browser\",\"data\":{\"url_data\":{\"url\":\"https:\\/\\/x.com\\/i\\/trending\\/2119821484034080773\",\"vanity\":\"x.com\"}}}},\"media_entities\":{\"media_1\":{\"type\":\"photo\",\"id\":\"1683353770267234304\",\"id_str\":\"https:\\/\\/pbs.twimg.com\\/media\\/F1x5VdQX0AA9Sgt.jpg\",\"indices\":[0,0],\"media_url\":\"https:\\/\\/pbs.twimg.com\\/media\\/F1x5VdQX0AA9Sgt.jpg\",\"media_url_https\":\"https:\\/\\/pbs.twimg.com\\/media\\/F1x5VdQX0AA9Sgt.jpg\",\"url\":\"https:\\/\\/pbs.twimg.com\\/media\\/F1x5VdQX0AA9Sgt.jpg\",\"display_url\":\"\",\"expanded_url\":\"\",\"original_info\":{\"width\":1600,\"height\":1600}}},\"components\":[\"media_with_details_horizontal_1\"]}",
+            "type": "STRING"
+          }
+        },
+        {
+          "key": "card_url",
+          "value": {
+            "scribe_key": "card_url",
+            "string_value": "https://t.co/YY0XVu7EqB",
+            "type": "STRING"
+          }
+        }
+      ],
+      "card_platform": {
+        "platform": {
+          "audience": {
+            "name": "production"
+          },
+          "device": {
+            "name": "Swift",
+            "version": "12"
+          }
+        }
+      },
+      "name": "unified_card",
+      "url": "https://t.co/YY0XVu7EqB",
+      "user_refs_results": []
+    },
+    "rest_id": "https://t.co/YY0XVu7EqB"
+  }
+}
