@@ -12,14 +12,14 @@
 - Added the `restricted` account state: accounts X suspends into read-only mode are no longer used for search, `users_by_ids` and list timelines, and other accounts take over; `twscrape reactivate` clears it (#368, #389, by @Flaburgan and @alexander-schneider)
 - Added the `deactivate` CLI command to take accounts out of use (#382, by @Flaburgan)
 - Added `sourceUsername` to reused media (#383, by @Flaburgan)
+- Added `API(deactivate_on_403=False)` to cool an account for 15 minutes on a 403 that gives no reason instead of deactivating it; deactivated accounts now record that reason, so `relogin_failed` picks them up (#402, #403, by @alexander-schneider)
 
 ### Fixes
 
 - Fixed requests failing with an empty 404 in about one X session in ten, whose request signature didn't match the browser's (#400)
 - Fixed signing failing when X links a script bundle with a tilde in its URL (#386, by @AlvaroBalbin)
 - Fixed `displayTextRange` not matching `rawContent` on rebuilt retweets and long tweets (#392, by @benjaminham2006-hash)
-- Fixed working accounts being disabled for good on a 403 that gives no reason: they now cool down for 15 minutes (#402, by @alexander-schneider)
-- Fixed a timeout while an account is released leaving it locked for 15 minutes, and a cancelled write leaving the accounts database locked (#402, by @alexander-schneider)
+- Fixed a timeout while an account is released leaving it locked for 15 minutes, and a cancelled write leaving the accounts database locked (#402, #403, by @alexander-schneider)
 
 ### Improvements
 
