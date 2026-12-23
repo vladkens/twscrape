@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 from twscrape.account import Account
-from twscrape.accounts_pool import NoAccountError
+from twscrape.accounts_pool import AccountsPool, NoAccountError
 from twscrape.api import API
 from twscrape.models import parse_tweets
 from twscrape.queue_client import AbortReqError, ApiError
@@ -257,3 +257,10 @@ async def test_user_tweets_raises_when_page_fails_mid_pagination(api_http, respo
     # the caller keeps what was yielded before the failure
     assert [x.id for x in tweets] == [x.id for x in parse_tweets(page)]
     assert mock._queue == []
+
+
+def test_deactivate_on_403_reaches_the_pool(tmp_path):
+    assert API(str(tmp_path / "a.db")).pool.deactivate_on_403 is True
+    assert API(str(tmp_path / "a.db"), deactivate_on_403=False).pool.deactivate_on_403 is False
+    pool = AccountsPool(str(tmp_path / "b.db"))
+    assert API(pool, deactivate_on_403=False).pool.deactivate_on_403 is False

@@ -241,8 +241,7 @@ class QueueClient:
             return
 
         ctx, self.ctx, self.req_count = self.ctx, None, 0
-        # the lease ends first and shielded: a cancellation (a caller's timeout) must not leave the
-        # 15-minute in-use lock (alexander-schneider/twscrape#35)
+        # the lease ends first and shielded: a caller's timeout must not leave the in-use lock
         try:
             await asyncio.shield(self._end_lease(ctx, reset_at, inactive, msg))
         finally:
@@ -358,11 +357,14 @@ class QueueClient:
             await self._close_ctx(-1, inactive=True, msg=err_msg)
             raise HandledError()
 
-        # a bare 403 also comes to working accounts: cool the queue, explicit errors above deactivate
-        # (alexander-schneider/twscrape#15)
+        # a 403 without a reason: usually a banned session, but working accounts get it too
         if err_msg == "OK" and rep.status_code == 403:
-            logger.warning(f"Forbidden without a reason, cooling for 15 minutes: {request_log}")
-            await self._close_ctx(utc.ts() + 60 * 15)
+            if self.pool.deactivate_on_403:
+                logger.warning(f"Session expired or banned: {request_log}")
+                await self._close_ctx(-1, inactive=True, msg="(403) Forbidden without a reason")
+            else:
+                logger.warning(f"Forbidden without a reason, cooling for 15 minutes: {request_log}")
+                await self._close_ctx(utc.ts() + 60 * 15)
             raise HandledError()
 
         # This gate names the account state directly, so no extra suspension check is needed.

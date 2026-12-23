@@ -211,7 +211,7 @@ def _resolve_dns_on_proxy(proxy: str | None) -> str | None:
 
 def _fetch_headers(method: str, url: str) -> dict[str, str | None]:
     # the web client's fetch() headers on API calls: the browser profile describes a page load,
-    # which contradicts its fingerprint; None drops a profile header (alexander-schneider/twscrape#28)
+    # which contradicts its fingerprint; None drops a profile header
     u = urlparse(url)
     if not u.path.startswith(("/i/api/", "/1.1/")):
         return {}
@@ -225,6 +225,7 @@ def _fetch_headers(method: str, url: str) -> dict[str, str | None]:
         "referer": "https://x.com/",
         "upgrade-insecure-requests": None,
         "sec-fetch-user": None,
+        "cache-control": None,
     }
     if method.upper() == "POST":
         headers["origin"] = "https://x.com"

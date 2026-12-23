@@ -620,9 +620,25 @@ async def test_ban_32_marks_account_inactive(client_fixture: CF):
     await client.__aexit__(None, None, None)
 
 
-async def test_403_no_errors_cools_account(client_fixture: CF):
-    # a bare 403 also comes to working accounts: cooled for 15 minutes, not deactivated
+async def test_403_no_errors_marks_account_inactive(client_fixture: CF):
     pool, client, mock = client_fixture
+    await client.__aenter__()
+
+    mock.add_response(status_code=403, json={})
+    mock.add_response(json={"ok": True})
+
+    rep = await client.get(URL)
+    assert rep is not None
+    assert "user1" in await get_inactive(pool)
+    acc = await pool.get("user1")
+    assert acc is not None and acc.error_msg == "(403) Forbidden without a reason"
+
+    await client.__aexit__(None, None, None)
+
+
+async def test_403_no_errors_cools_account_when_asked(client_fixture: CF):
+    pool, client, mock = client_fixture
+    pool.deactivate_on_403 = False
     await client.__aenter__()
 
     mock.add_response(status_code=403, json={})
@@ -1496,6 +1512,36 @@ async def test_cancel_while_client_closes_still_releases_account(client_fixture:
 
     task = asyncio.create_task(run())
     await asyncio.wait_for(closing.wait(), timeout=5)
+    task.cancel()
+    await asyncio.gather(task, return_exceptions=True)
+
+    async def released():
+        while await get_lock(pool, "user1") > 0:
+            await asyncio.sleep(0.01)
+
+    await asyncio.wait_for(released(), timeout=5)
+
+
+async def test_cancel_while_lease_ends_still_releases_account(client_fixture: CF, monkeypatch):
+    # the cancellation lands while the lease is being written: the write must still finish
+    pool, client, mock = client_fixture
+    mock.add_response(json={"ok": True})
+    unlocking = asyncio.Event()
+    unlock = AccountsPool.unlock
+
+    async def slow_unlock(self, *args, **kwargs):
+        unlocking.set()
+        await asyncio.sleep(0.05)
+        await unlock(self, *args, **kwargs)
+
+    monkeypatch.setattr(AccountsPool, "unlock", slow_unlock)
+
+    async def run():
+        async with client:
+            await client.get(URL)
+
+    task = asyncio.create_task(run())
+    await asyncio.wait_for(unlocking.wait(), timeout=5)
     task.cancel()
     await asyncio.gather(task, return_exceptions=True)
 

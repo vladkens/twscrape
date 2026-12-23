@@ -1568,6 +1568,14 @@ def test_tweets_by_ids_parse_failure_raises(monkeypatch, breaks):
         parse_tweets_by_ids(raw, TWEETS_BY_IDS)
 
 
+def test_tweets_by_ids_count_mismatch_raises():
+    raw = fake_rep("_tweets_by_ids_states").json()
+    raw["data"]["tweetResult"].pop()
+
+    with pytest.raises(ParseError, match="3 results for 4 IDs"):
+        parse_tweets_by_ids(raw, TWEETS_BY_IDS)
+
+
 def test_bot_reply_to_partial_only_operator():
     # Two own retweets from production UserTweets pages (@NatMus_SWE, @betaworks). Each
     # retweets a bot's reply to its operator, whose "Automated by @operator" label is the
