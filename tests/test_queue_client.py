@@ -630,6 +630,8 @@ async def test_403_no_errors_marks_account_inactive(client_fixture: CF):
     rep = await client.get(URL)
     assert rep is not None
     assert "user1" in await get_inactive(pool)
+    acc = await pool.get("user1")
+    assert acc is not None and acc.error_msg == "(403) Forbidden without a reason"
 
     await client.__aexit__(None, None, None)
 

@@ -361,7 +361,7 @@ class QueueClient:
         if err_msg == "OK" and rep.status_code == 403:
             if self.pool.deactivate_on_403:
                 logger.warning(f"Session expired or banned: {request_log}")
-                await self._close_ctx(-1, inactive=True, msg=None)
+                await self._close_ctx(-1, inactive=True, msg="(403) Forbidden without a reason")
             else:
                 logger.warning(f"Forbidden without a reason, cooling for 15 minutes: {request_log}")
                 await self._close_ctx(utc.ts() + 60 * 15)
