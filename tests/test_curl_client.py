@@ -11,6 +11,7 @@ import pytest
 from curl_cffi.requests import Response as CurlResponse
 from curl_cffi.requests.errors import RequestsError
 
+from twscrape.account import Account
 from twscrape.http import ConnectError, CurlClient, NetworkError, Response, make_client
 from twscrape.queue_client import dump_rep
 
@@ -322,3 +323,42 @@ async def test_cancelled_request_leaves_the_client_closable():
 
     await client.aclose()
     srv.close()
+
+
+async def test_api_calls_send_the_web_client_fetch_headers():
+    # the browser profile describes a page load; API calls are fetch() calls of the web client
+    acc = Account(
+        username="u",
+        password="p",
+        email="e",
+        email_password="x",
+        user_agent="@chrome",
+        active=True,
+        locks={},
+        stats={},
+        headers={},
+        cookies={"ct0": "a", "auth_token": "b"},
+    )
+
+    async with local_server() as srv:
+        client = acc.make_client(proxy=srv.url)
+        await client.get("http://x.com/i/api/graphql/abc/SearchTimeline")
+        await client.post("http://api.x.com/1.1/account/x.json")
+        await client.get("http://x.com/")
+        await client.aclose()
+
+    gql, post, page = (x.headers for x in srv.seen)
+    for sent in (gql, post):
+        assert sent["accept"] == "*/*"
+        assert sent["sec-fetch-mode"] == "cors"
+        assert sent["sec-fetch-dest"] == "empty"
+        assert sent["referer"] == "https://x.com/"
+        assert sent["x-twitter-auth-type"] == "OAuth2Session"
+        assert "upgrade-insecure-requests" not in sent
+        assert "sec-fetch-user" not in sent
+
+    assert gql["sec-fetch-site"] == "same-origin"
+    assert post["sec-fetch-site"] == "same-site"
+    assert post["origin"] == "https://x.com"
+    assert "origin" not in gql
+    assert page["sec-fetch-mode"] == "navigate"

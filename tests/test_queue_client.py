@@ -1,3 +1,4 @@
+import asyncio
 import json
 import pickle
 from collections import OrderedDict
@@ -619,7 +620,8 @@ async def test_ban_32_marks_account_inactive(client_fixture: CF):
     await client.__aexit__(None, None, None)
 
 
-async def test_403_no_errors_marks_account_inactive(client_fixture: CF):
+async def test_403_no_errors_cools_account(client_fixture: CF):
+    # a bare 403 also comes to working accounts: cooled for 15 minutes, not deactivated
     pool, client, mock = client_fixture
     await client.__aenter__()
 
@@ -628,7 +630,8 @@ async def test_403_no_errors_marks_account_inactive(client_fixture: CF):
 
     rep = await client.get(URL)
     assert rep is not None
-    assert "user1" in await get_inactive(pool)
+    assert await get_inactive(pool) == set()
+    assert await get_lock(pool, "user1") > 60 * 14
 
     await client.__aexit__(None, None, None)
 
@@ -1472,3 +1475,32 @@ async def test_xclid_parse_error_aborts_without_account_state_change(
     assert "backend=unknown" in messages[0]
     assert "proxy=True" in messages[0]
     assert "secret" not in messages[0]
+
+
+async def test_cancel_while_client_closes_still_releases_account(client_fixture: CF, monkeypatch):
+    # a caller's timeout landing while the account's HTTP client closes must not leave the
+    # 15-minute in-use lock
+    pool, client, mock = client_fixture
+    mock.add_response(json={"ok": True})
+    closing = asyncio.Event()
+
+    async def hanging_close(self):
+        closing.set()
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr("twscrape.queue_client.Ctx.aclose", hanging_close)
+
+    async def run():
+        async with client:
+            await client.get(URL)
+
+    task = asyncio.create_task(run())
+    await asyncio.wait_for(closing.wait(), timeout=5)
+    task.cancel()
+    await asyncio.gather(task, return_exceptions=True)
+
+    async def released():
+        while await get_lock(pool, "user1") > 0:
+            await asyncio.sleep(0.01)
+
+    await asyncio.wait_for(released(), timeout=5)
