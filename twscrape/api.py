@@ -155,6 +155,8 @@ class API:
     ):
         if isinstance(pool, AccountsPool):
             self.pool = pool
+            if not deactivate_on_403:
+                self.pool.deactivate_on_403 = False
         elif isinstance(pool, str):
             self.pool = AccountsPool(
                 db_file=pool,

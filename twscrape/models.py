@@ -1447,9 +1447,13 @@ def parse_tweets_by_ids(rep: Response | dict, twids: list[int]) -> list[Tweet | 
     # a timeline entry's tweet_results: {} when not found, TweetUnavailable when protected.
     # Parsed as the entry of the requested tweet: another tweet in its place raises
     res = rep if isinstance(rep, dict) else rep.json()
+    results = get_or(res, "data.tweetResult", [])
+    if len(results) != len(twids):
+        raise ParseError(f"Failed to parse tweets: {len(results)} results for {len(twids)} IDs")
+
     return [
         parse_tweet({"entryId": f"tweet-{twid}", "tweet_results": x}, twid)
-        for twid, x in zip(twids, get_or(res, "data.tweetResult", []), strict=True)
+        for twid, x in zip(twids, results)
     ]
 
 

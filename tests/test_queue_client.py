@@ -1518,3 +1518,33 @@ async def test_cancel_while_client_closes_still_releases_account(client_fixture:
             await asyncio.sleep(0.01)
 
     await asyncio.wait_for(released(), timeout=5)
+
+
+async def test_cancel_while_lease_ends_still_releases_account(client_fixture: CF, monkeypatch):
+    # the cancellation lands while the lease is being written: the write must still finish
+    pool, client, mock = client_fixture
+    mock.add_response(json={"ok": True})
+    unlocking = asyncio.Event()
+    unlock = AccountsPool.unlock
+
+    async def slow_unlock(self, *args, **kwargs):
+        unlocking.set()
+        await asyncio.sleep(0.05)
+        await unlock(self, *args, **kwargs)
+
+    monkeypatch.setattr(AccountsPool, "unlock", slow_unlock)
+
+    async def run():
+        async with client:
+            await client.get(URL)
+
+    task = asyncio.create_task(run())
+    await asyncio.wait_for(unlocking.wait(), timeout=5)
+    task.cancel()
+    await asyncio.gather(task, return_exceptions=True)
+
+    async def released():
+        while await get_lock(pool, "user1") > 0:
+            await asyncio.sleep(0.01)
+
+    await asyncio.wait_for(released(), timeout=5)

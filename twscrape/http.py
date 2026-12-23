@@ -225,6 +225,7 @@ def _fetch_headers(method: str, url: str) -> dict[str, str | None]:
         "referer": "https://x.com/",
         "upgrade-insecure-requests": None,
         "sec-fetch-user": None,
+        "cache-control": None,
     }
     if method.upper() == "POST":
         headers["origin"] = "https://x.com"
