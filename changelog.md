@@ -1,3 +1,32 @@
+## v0.22.0 – 2026-12-23
+
+### Breaking Changes
+
+- Card images are now `CardImage` with `url`, `width`, `height` and `alt`, instead of a `MediaPhoto` whose other fields were always empty; `photo.url` is unchanged. Unified cards keep their `MediaPhoto` and `MediaVideo` (#393, by @Flaburgan)
+- Media `id`, `id_str`, `shortUrl` and `expandedUrl` are now always set, and a gif missing its file URLs is a parse error instead of being dropped silently (#393, by @Flaburgan)
+
+### Features
+
+- Added `tweets_by_ids` and the `tweets_by_ids` CLI command to fetch many tweets in one request, in request order (#399, by @Flaburgan)
+- Added `users_by_ids` and the `users_by_ids` CLI command to fetch many users in one request (#369, by @Flaburgan)
+- Added the `restricted` account state: accounts X suspends into read-only mode are no longer used for search, `users_by_ids` and list timelines, and other accounts take over; `twscrape reactivate` clears it (#368, #389, by @Flaburgan and @alexander-schneider)
+- Added the `deactivate` CLI command to take accounts out of use (#382, by @Flaburgan)
+- Added `sourceUsername` to reused media (#383, by @Flaburgan)
+
+### Fixes
+
+- Fixed requests failing with an empty 404 in about one X session in ten, whose request signature didn't match the browser's (#400)
+- Fixed signing failing when X links a script bundle with a tilde in its URL (#386, by @AlvaroBalbin)
+- Fixed `displayTextRange` not matching `rawContent` on rebuilt retweets and long tweets (#392, by @benjaminham2006-hash)
+
+### Improvements
+
+- A login X refuses with error 366 now suggests adding the account from browser cookies with `add_cookie` (#398)
+
+**Full Changelog**: https://github.com/vladkens/twscrape/compare/v0.21.1...v0.22.0
+
+---
+
 ## v0.21.1 – 2026-11-23
 
 ### Fixes
