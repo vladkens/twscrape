@@ -15,6 +15,7 @@ from .models import (
     parse_trends,
     parse_tweet,
     parse_tweets,
+    parse_tweets_by_ids,
     parse_user,
     parse_users,
     parse_users_by_ids,
@@ -41,6 +42,7 @@ OP_ListMembers = "vgA6FHTOKJQ1rJ7iiHc0xw/ListMembers"
 OP_Retweeters = "VzgCyBwfqzAvPjK2E4U2vA/Retweeters"
 OP_SearchTimeline = "vLHjqbDv7TPFMBkIIO1nOA/SearchTimeline"
 OP_TweetDetail = "dQDdKtt882nl-Km98FJGSQ/TweetDetail"
+OP_TweetResultsByRestIds = "yW_CmYWEKwaOpAEHpNSReg/TweetResultsByRestIds"
 OP_UserByRestId = "mxaYWwt52eAb6OAzYHMVzg/UserByRestId"
 OP_UserByScreenName = "AMIBMjtxEEATh4z8V9GtRg/UserByScreenName"
 OP_UserCreatorSubscriptions = "mdZ9ngiV6niOd2neFHNDSA/UserCreatorSubscriptions"
@@ -407,6 +409,24 @@ class API:
     async def tweet_details(self, twid: int, kv: KV = None) -> Tweet | None:
         rep = await self.tweet_details_raw(twid, kv=kv)
         return parse_tweet(rep, twid) if rep else None
+
+    # tweets_by_ids
+
+    async def tweets_by_ids_raw(self, twids: list[int], kv: KV = None):
+        op = OP_TweetResultsByRestIds
+        kv = {
+            "tweetIds": [str(x) for x in twids],
+            "includePromotedContent": True,
+            "withBirdwatchNotes": True,
+            "withVoice": True,
+            "withCommunity": True,
+            **(kv or {}),
+        }
+        return await self._gql_item(op, kv, toggles=ARTICLE_FIELD_TOGGLES)
+
+    async def tweets_by_ids(self, twids: list[int], kv: KV = None) -> list[Tweet | None] | None:
+        rep = await self.tweets_by_ids_raw(twids, kv=kv)
+        return parse_tweets_by_ids(rep, twids) if rep else None
 
     # tweet_replies
     # note: uses same op as tweet_details, see: https://github.com/vladkens/twscrape/issues/104

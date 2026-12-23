@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from tests.test_parser import fake_rep
+from tests.test_parser import TWEETS_BY_IDS, fake_rep
 from twscrape import ApiError, ParseError, UserParseError, XClIdParseError, cli
 
 
@@ -282,6 +282,24 @@ def test_users_by_ids_prints_one_line_per_id(tmp_path, monkeypatch, capsys):
     lines = capsys.readouterr().out.strip().split("\n")
     assert json.loads(lines[0])["id"] == 44196397
     assert lines[1:] == [cli.to_str(None)] * 3
+
+
+def test_tweets_by_ids_prints_one_line_per_id(tmp_path, monkeypatch, capsys):
+    async def mock_tweets_by_ids_raw(self, twids, kv=None):
+        assert twids == TWEETS_BY_IDS
+        return fake_rep("_tweets_by_ids_states")
+
+    monkeypatch.setenv("TWS_TELEMETRY", "0")
+    monkeypatch.setattr(cli.API, "tweets_by_ids_raw", mock_tweets_by_ids_raw)
+    db_path = str(tmp_path / "accounts.db")
+    ids = [str(x) for x in TWEETS_BY_IDS]
+    monkeypatch.setattr(cli.sys, "argv", ["twscrape", "--db", db_path, "tweets_by_ids", *ids])
+
+    cli.run()
+
+    lines = capsys.readouterr().out.strip().split("\n")
+    assert [json.loads(lines[i])["id"] for i in (0, 3)] == [TWEETS_BY_IDS[0], TWEETS_BY_IDS[3]]
+    assert lines[1:3] == [cli.to_str(None)] * 2
 
 
 async def test_tweet_details_raw_prints_raw_json(tmp_path, monkeypatch, capsys):

@@ -35,6 +35,7 @@ from twscrape.models import (
     parse_trend,
     parse_tweet,
     parse_tweets,
+    parse_tweets_by_ids,
     parse_user,
     parse_users_by_ids,
 )
@@ -1526,6 +1527,45 @@ def test_users_by_ids_parse_failure_raises():
 
     with pytest.raises(UserParseError, match="Failed to parse user"):
         parse_users_by_ids(raw)
+
+
+# Results recorded from TweetResultsByRestIds: normal, not found ({}), protected account
+# (TweetUnavailable) and limited replies (TweetWithVisibilityResults)
+TWEETS_BY_IDS = [1864142818312171743, 1, 2128478898719441321, 2127787201865949275]
+
+
+def test_tweets_by_ids_keeps_request_order():
+    docs = parse_tweets_by_ids(fake_rep("_tweets_by_ids_states").json(), TWEETS_BY_IDS)
+    assert [x.id if x else None for x in docs] == [TWEETS_BY_IDS[0], None, None, TWEETS_BY_IDS[3]]
+
+    for doc in docs:
+        if doc is not None:
+            check_tweet(doc)
+
+    assert docs[0] is not None
+    assert [x.id_str for x in docs[0].media.photos] == ["1864142814700793857"]
+
+
+def _unknown_result_type(results: list[dict]):
+    results[0]["result"]["__typename"] = "SomethingNew"
+
+
+@pytest.mark.parametrize(
+    "breaks",
+    [
+        lambda results: _bad_date(results[0]["result"]),
+        _unknown_result_type,
+        lambda results: results.reverse(),  # another tweet than the requested one
+    ],
+)
+def test_tweets_by_ids_parse_failure_raises(monkeypatch, breaks):
+    # A tweet X sent but that can't be parsed must not read as "no tweet"
+    monkeypatch.setattr(models, "_write_dump", lambda *args: None)
+    raw = fake_rep("_tweets_by_ids_states").json()
+    breaks(raw["data"]["tweetResult"])
+
+    with pytest.raises(ParseError, match=f"Failed to parse tweet {TWEETS_BY_IDS[0]}"):
+        parse_tweets_by_ids(raw, TWEETS_BY_IDS)
 
 
 def test_bot_reply_to_partial_only_operator():

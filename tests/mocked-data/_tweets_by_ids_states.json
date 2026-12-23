@@ -1,0 +1,962 @@
+{
+  "data": {
+    "tweetResult": [
+      {
+        "result": {
+          "__typename": "Tweet",
+          "core": {
+            "user_results": {
+              "result": {
+                "__typename": "User",
+                "action_counts": {
+                  "favorites_count": 1539
+                },
+                "affiliates_highlighted_label": {},
+                "avatar": {
+                  "image_url": "https://pbs.twimg.com/profile_images/1354733199419707398/qKsmW9Up_normal.jpg"
+                },
+                "banner": {
+                  "image_url": "https://pbs.twimg.com/profile_banners/1048992117790593025/1611830994"
+                },
+                "core": {
+                  "created_at": "Sun Oct 07 17:43:04 +0000 2018",
+                  "name": "RedCabin",
+                  "screen_name": "RedCabin_Events"
+                },
+                "follow_request_sent": false,
+                "has_graduated_access": true,
+                "id": "VXNlcjoxMDQ4OTkyMTE3NzkwNTkzMDI1",
+                "is_blue_verified": false,
+                "location": {
+                  "location": "Berlin, Germany"
+                },
+                "media_permissions": {
+                  "can_media_tag": true
+                },
+                "notifications_settings": {
+                  "notifications_enabled": false
+                },
+                "pinned_items": {},
+                "possibly_sensitive": false,
+                "privacy": {
+                  "protected": false
+                },
+                "profile_bio": {
+                  "description": "Home of the global #RedCabinLIVE summits. Bringing leaders from across industries together to collaborate and develop new ways to improve how we travel. ✈️🚄🚘",
+                  "entities": {
+                    "description": {},
+                    "url": {
+                      "urls": [
+                        {
+                          "display_url": "redcabin.de",
+                          "expanded_url": "https://redcabin.de/",
+                          "indices": [
+                            0,
+                            23
+                          ],
+                          "url": "https://t.co/9BLiQq9QBC"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "profile_description_language": "en",
+                "profile_image_shape": "Circle",
+                "profile_metadata": {
+                  "profile_interstitial_type": ""
+                },
+                "profile_translation": {
+                  "translator_type": "none"
+                },
+                "relationship_counts": {
+                  "followers": 217,
+                  "following": 523
+                },
+                "relationship_perspectives": {
+                  "blocked_by": false,
+                  "blocking": false,
+                  "followed_by": false,
+                  "following": false,
+                  "live_following": false,
+                  "muting": false
+                },
+                "rest_id": "1048992117790593025",
+                "super_follow_eligible": false,
+                "super_followed_by": false,
+                "super_following": false,
+                "tipjar_settings": {},
+                "tweet_counts": {
+                  "media_tweets": 2029,
+                  "tweets": 2885
+                },
+                "verification": {
+                  "verified": false
+                },
+                "website": {
+                  "url": "https://t.co/9BLiQq9QBC"
+                }
+              }
+            }
+          },
+          "edit_control": {
+            "edit_tweet_ids": [
+              "1864142818312171743"
+            ],
+            "editable_until_msecs": "1733284856000",
+            "edits_remaining": "5",
+            "is_edit_eligible": true
+          },
+          "grok_translated_post_with_availability": {
+            "is_available": false
+          },
+          "has_birdwatch_notes": false,
+          "is_translatable": false,
+          "legacy": {
+            "bookmark_count": 0,
+            "bookmarked": false,
+            "conversation_id_str": "1864142818312171743",
+            "created_at": "Wed Dec 04 03:00:56 +0000 2024",
+            "display_text_range": [
+              0,
+              257
+            ],
+            "entities": {
+              "hashtags": [
+                {
+                  "indices": [
+                    230,
+                    243
+                  ],
+                  "text": "RedCabinLIVE"
+                },
+                {
+                  "indices": [
+                    244,
+                    249
+                  ],
+                  "text": "ACIS"
+                },
+                {
+                  "indices": [
+                    251,
+                    257
+                  ],
+                  "text": "PaxEx"
+                }
+              ],
+              "media": [
+                {
+                  "display_url": "pic.x.com/kx3yQq5m5H",
+                  "expanded_url": "https://x.com/RedCabin_Events/status/1864142818312171743/photo/1",
+                  "ext_media_availability": {
+                    "status": "Available"
+                  },
+                  "features": {
+                    "large": {
+                      "faces": [
+                        {
+                          "h": 70,
+                          "w": 70,
+                          "x": 768,
+                          "y": 102
+                        },
+                        {
+                          "h": 70,
+                          "w": 70,
+                          "x": 234,
+                          "y": 210
+                        },
+                        {
+                          "h": 78,
+                          "w": 78,
+                          "x": 770,
+                          "y": 260
+                        },
+                        {
+                          "h": 76,
+                          "w": 76,
+                          "x": 510,
+                          "y": 348
+                        },
+                        {
+                          "h": 68,
+                          "w": 68,
+                          "x": 776,
+                          "y": 458
+                        },
+                        {
+                          "h": 94,
+                          "w": 94,
+                          "x": 212,
+                          "y": 16
+                        },
+                        {
+                          "h": 90,
+                          "w": 90,
+                          "x": 256,
+                          "y": 398
+                        },
+                        {
+                          "h": 202,
+                          "w": 202,
+                          "x": 1700,
+                          "y": 1188
+                        }
+                      ]
+                    },
+                    "medium": {
+                      "faces": [
+                        {
+                          "h": 41,
+                          "w": 41,
+                          "x": 450,
+                          "y": 59
+                        },
+                        {
+                          "h": 41,
+                          "w": 41,
+                          "x": 137,
+                          "y": 123
+                        },
+                        {
+                          "h": 45,
+                          "w": 45,
+                          "x": 451,
+                          "y": 152
+                        },
+                        {
+                          "h": 44,
+                          "w": 44,
+                          "x": 298,
+                          "y": 203
+                        },
+                        {
+                          "h": 39,
+                          "w": 39,
+                          "x": 454,
+                          "y": 268
+                        },
+                        {
+                          "h": 55,
+                          "w": 55,
+                          "x": 124,
+                          "y": 9
+                        },
+                        {
+                          "h": 52,
+                          "w": 52,
+                          "x": 150,
+                          "y": 233
+                        },
+                        {
+                          "h": 118,
+                          "w": 118,
+                          "x": 996,
+                          "y": 696
+                        }
+                      ]
+                    },
+                    "orig": {
+                      "faces": [
+                        {
+                          "h": 70,
+                          "w": 70,
+                          "x": 768,
+                          "y": 102
+                        },
+                        {
+                          "h": 70,
+                          "w": 70,
+                          "x": 234,
+                          "y": 210
+                        },
+                        {
+                          "h": 78,
+                          "w": 78,
+                          "x": 770,
+                          "y": 260
+                        },
+                        {
+                          "h": 76,
+                          "w": 76,
+                          "x": 510,
+                          "y": 348
+                        },
+                        {
+                          "h": 68,
+                          "w": 68,
+                          "x": 776,
+                          "y": 458
+                        },
+                        {
+                          "h": 94,
+                          "w": 94,
+                          "x": 212,
+                          "y": 16
+                        },
+                        {
+                          "h": 90,
+                          "w": 90,
+                          "x": 256,
+                          "y": 398
+                        },
+                        {
+                          "h": 202,
+                          "w": 202,
+                          "x": 1700,
+                          "y": 1188
+                        }
+                      ]
+                    },
+                    "small": {
+                      "faces": [
+                        {
+                          "h": 23,
+                          "w": 23,
+                          "x": 255,
+                          "y": 33
+                        },
+                        {
+                          "h": 23,
+                          "w": 23,
+                          "x": 77,
+                          "y": 69
+                        },
+                        {
+                          "h": 25,
+                          "w": 25,
+                          "x": 255,
+                          "y": 86
+                        },
+                        {
+                          "h": 25,
+                          "w": 25,
+                          "x": 169,
+                          "y": 115
+                        },
+                        {
+                          "h": 22,
+                          "w": 22,
+                          "x": 257,
+                          "y": 152
+                        },
+                        {
+                          "h": 31,
+                          "w": 31,
+                          "x": 70,
+                          "y": 5
+                        },
+                        {
+                          "h": 29,
+                          "w": 29,
+                          "x": 85,
+                          "y": 132
+                        },
+                        {
+                          "h": 67,
+                          "w": 67,
+                          "x": 564,
+                          "y": 394
+                        }
+                      ]
+                    }
+                  },
+                  "id_str": "1864142814700793857",
+                  "indices": [
+                    258,
+                    281
+                  ],
+                  "media_key": "3_1864142814700793857",
+                  "media_results": {
+                    "result": {
+                      "media_key": "3_1864142814700793857"
+                    }
+                  },
+                  "media_url_https": "https://pbs.twimg.com/media/Gd7EA2jWcAEukaG.jpg",
+                  "original_info": {
+                    "focus_rects": [
+                      {
+                        "h": 1147,
+                        "w": 2048,
+                        "x": 0,
+                        "y": 297
+                      },
+                      {
+                        "h": 1542,
+                        "w": 1542,
+                        "x": 201,
+                        "y": 0
+                      },
+                      {
+                        "h": 1542,
+                        "w": 1353,
+                        "x": 296,
+                        "y": 0
+                      },
+                      {
+                        "h": 1542,
+                        "w": 771,
+                        "x": 587,
+                        "y": 0
+                      },
+                      {
+                        "h": 1542,
+                        "w": 2048,
+                        "x": 0,
+                        "y": 0
+                      }
+                    ],
+                    "height": 1542,
+                    "width": 2048
+                  },
+                  "sizes": {
+                    "large": {
+                      "h": 1542,
+                      "resize": "fit",
+                      "w": 2048
+                    },
+                    "medium": {
+                      "h": 904,
+                      "resize": "fit",
+                      "w": 1200
+                    },
+                    "small": {
+                      "h": 512,
+                      "resize": "fit",
+                      "w": 680
+                    },
+                    "thumb": {
+                      "h": 150,
+                      "resize": "crop",
+                      "w": 150
+                    }
+                  },
+                  "type": "photo",
+                  "url": "https://t.co/kx3yQq5m5H"
+                }
+              ]
+            },
+            "extended_entities": {
+              "media": [
+                {
+                  "display_url": "pic.x.com/kx3yQq5m5H",
+                  "expanded_url": "https://x.com/RedCabin_Events/status/1864142818312171743/photo/1",
+                  "ext_media_availability": {
+                    "status": "Available"
+                  },
+                  "features": {
+                    "large": {
+                      "faces": [
+                        {
+                          "h": 70,
+                          "w": 70,
+                          "x": 768,
+                          "y": 102
+                        },
+                        {
+                          "h": 70,
+                          "w": 70,
+                          "x": 234,
+                          "y": 210
+                        },
+                        {
+                          "h": 78,
+                          "w": 78,
+                          "x": 770,
+                          "y": 260
+                        },
+                        {
+                          "h": 76,
+                          "w": 76,
+                          "x": 510,
+                          "y": 348
+                        },
+                        {
+                          "h": 68,
+                          "w": 68,
+                          "x": 776,
+                          "y": 458
+                        },
+                        {
+                          "h": 94,
+                          "w": 94,
+                          "x": 212,
+                          "y": 16
+                        },
+                        {
+                          "h": 90,
+                          "w": 90,
+                          "x": 256,
+                          "y": 398
+                        },
+                        {
+                          "h": 202,
+                          "w": 202,
+                          "x": 1700,
+                          "y": 1188
+                        }
+                      ]
+                    },
+                    "medium": {
+                      "faces": [
+                        {
+                          "h": 41,
+                          "w": 41,
+                          "x": 450,
+                          "y": 59
+                        },
+                        {
+                          "h": 41,
+                          "w": 41,
+                          "x": 137,
+                          "y": 123
+                        },
+                        {
+                          "h": 45,
+                          "w": 45,
+                          "x": 451,
+                          "y": 152
+                        },
+                        {
+                          "h": 44,
+                          "w": 44,
+                          "x": 298,
+                          "y": 203
+                        },
+                        {
+                          "h": 39,
+                          "w": 39,
+                          "x": 454,
+                          "y": 268
+                        },
+                        {
+                          "h": 55,
+                          "w": 55,
+                          "x": 124,
+                          "y": 9
+                        },
+                        {
+                          "h": 52,
+                          "w": 52,
+                          "x": 150,
+                          "y": 233
+                        },
+                        {
+                          "h": 118,
+                          "w": 118,
+                          "x": 996,
+                          "y": 696
+                        }
+                      ]
+                    },
+                    "orig": {
+                      "faces": [
+                        {
+                          "h": 70,
+                          "w": 70,
+                          "x": 768,
+                          "y": 102
+                        },
+                        {
+                          "h": 70,
+                          "w": 70,
+                          "x": 234,
+                          "y": 210
+                        },
+                        {
+                          "h": 78,
+                          "w": 78,
+                          "x": 770,
+                          "y": 260
+                        },
+                        {
+                          "h": 76,
+                          "w": 76,
+                          "x": 510,
+                          "y": 348
+                        },
+                        {
+                          "h": 68,
+                          "w": 68,
+                          "x": 776,
+                          "y": 458
+                        },
+                        {
+                          "h": 94,
+                          "w": 94,
+                          "x": 212,
+                          "y": 16
+                        },
+                        {
+                          "h": 90,
+                          "w": 90,
+                          "x": 256,
+                          "y": 398
+                        },
+                        {
+                          "h": 202,
+                          "w": 202,
+                          "x": 1700,
+                          "y": 1188
+                        }
+                      ]
+                    },
+                    "small": {
+                      "faces": [
+                        {
+                          "h": 23,
+                          "w": 23,
+                          "x": 255,
+                          "y": 33
+                        },
+                        {
+                          "h": 23,
+                          "w": 23,
+                          "x": 77,
+                          "y": 69
+                        },
+                        {
+                          "h": 25,
+                          "w": 25,
+                          "x": 255,
+                          "y": 86
+                        },
+                        {
+                          "h": 25,
+                          "w": 25,
+                          "x": 169,
+                          "y": 115
+                        },
+                        {
+                          "h": 22,
+                          "w": 22,
+                          "x": 257,
+                          "y": 152
+                        },
+                        {
+                          "h": 31,
+                          "w": 31,
+                          "x": 70,
+                          "y": 5
+                        },
+                        {
+                          "h": 29,
+                          "w": 29,
+                          "x": 85,
+                          "y": 132
+                        },
+                        {
+                          "h": 67,
+                          "w": 67,
+                          "x": 564,
+                          "y": 394
+                        }
+                      ]
+                    }
+                  },
+                  "id_str": "1864142814700793857",
+                  "indices": [
+                    258,
+                    281
+                  ],
+                  "media_key": "3_1864142814700793857",
+                  "media_results": {
+                    "result": {
+                      "media_key": "3_1864142814700793857"
+                    }
+                  },
+                  "media_url_https": "https://pbs.twimg.com/media/Gd7EA2jWcAEukaG.jpg",
+                  "original_info": {
+                    "focus_rects": [
+                      {
+                        "h": 1147,
+                        "w": 2048,
+                        "x": 0,
+                        "y": 297
+                      },
+                      {
+                        "h": 1542,
+                        "w": 1542,
+                        "x": 201,
+                        "y": 0
+                      },
+                      {
+                        "h": 1542,
+                        "w": 1353,
+                        "x": 296,
+                        "y": 0
+                      },
+                      {
+                        "h": 1542,
+                        "w": 771,
+                        "x": 587,
+                        "y": 0
+                      },
+                      {
+                        "h": 1542,
+                        "w": 2048,
+                        "x": 0,
+                        "y": 0
+                      }
+                    ],
+                    "height": 1542,
+                    "width": 2048
+                  },
+                  "sizes": {
+                    "large": {
+                      "h": 1542,
+                      "resize": "fit",
+                      "w": 2048
+                    },
+                    "medium": {
+                      "h": 904,
+                      "resize": "fit",
+                      "w": 1200
+                    },
+                    "small": {
+                      "h": 512,
+                      "resize": "fit",
+                      "w": 680
+                    },
+                    "thumb": {
+                      "h": 150,
+                      "resize": "crop",
+                      "w": 150
+                    }
+                  },
+                  "type": "photo",
+                  "url": "https://t.co/kx3yQq5m5H"
+                }
+              ]
+            },
+            "favorite_count": 1,
+            "favorited": false,
+            "full_text": "Our next session will explore ‘Seating Comfort – Innovating Passenger Experience in Airline Cabins’ 💺\n\nWe are joined by Cesar Uparela, Kei Sugimoto, Eric Groenloh, Alan Mcinnes, Mike Davies, Syed Masroor Hasan and Alain Bordeau.\n\n#RedCabinLIVE #ACIS  #PaxEx https://t.co/kx3yQq5m5H",
+            "id_str": "1864142818312171743",
+            "is_quote_status": false,
+            "lang": "en",
+            "possibly_sensitive": false,
+            "possibly_sensitive_editable": true,
+            "quote_count": 1,
+            "reply_count": 0,
+            "retweet_count": 0,
+            "retweeted": false,
+            "user_id_str": "1048992117790593025"
+          },
+          "rest_id": "1864142818312171743",
+          "source": "<a href=\"http://twitter.com/download/android\" rel=\"nofollow\">Twitter for Android</a>",
+          "unmention_data": {},
+          "views": {
+            "count": "319",
+            "state": "EnabledWithCount"
+          }
+        }
+      },
+      {},
+      {
+        "result": {
+          "__typename": "TweetUnavailable",
+          "reason": "Protected"
+        }
+      },
+      {
+        "result": {
+          "__typename": "TweetWithVisibilityResults",
+          "limitedActionResults": {
+            "limited_actions": [
+              {
+                "action": "Reply",
+                "prompt": {
+                  "__typename": "CtaLimitedActionPrompt",
+                  "cta_type": "SeeConversation",
+                  "headline": {
+                    "entities": [],
+                    "text": "Who can reply?"
+                  },
+                  "subtext": {
+                    "entities": [],
+                    "text": "Only some accounts can reply."
+                  }
+                }
+              }
+            ]
+          },
+          "tweet": {
+            "core": {
+              "user_results": {
+                "result": {
+                  "__typename": "User",
+                  "action_counts": {
+                    "favorites_count": 3656
+                  },
+                  "affiliates_highlighted_label": {},
+                  "avatar": {
+                    "image_url": "https://pbs.twimg.com/profile_images/1808095478757638144/i4DW_Nd6_normal.jpg"
+                  },
+                  "banner": {
+                    "image_url": "https://pbs.twimg.com/profile_banners/1042110457706938368/1753189478"
+                  },
+                  "core": {
+                    "created_at": "Tue Sep 18 17:57:49 +0000 2018",
+                    "name": "Trafnidiaeth Cymru Trenau Transport for Wales Rail",
+                    "screen_name": "tfwrail"
+                  },
+                  "follow_request_sent": false,
+                  "has_graduated_access": true,
+                  "id": "VXNlcjoxMDQyMTEwNDU3NzA2OTM4MzY4",
+                  "is_blue_verified": false,
+                  "location": {
+                    "location": "Wales, United Kingdom"
+                  },
+                  "media_permissions": {
+                    "can_media_tag": true
+                  },
+                  "notifications_settings": {
+                    "notifications_enabled": false
+                  },
+                  "pinned_items": {},
+                  "possibly_sensitive": false,
+                  "privacy": {
+                    "protected": false
+                  },
+                  "professional": {
+                    "category": [
+                      {
+                        "icon_name": "IconBriefcaseStroke",
+                        "id": 880,
+                        "name": "Travel & Transportation"
+                      }
+                    ],
+                    "professional_type": "Business",
+                    "rest_id": "1822332290170499072"
+                  },
+                  "profile_bio": {
+                    "description": "Sianel ddarlledu’n unig. Cysylltwch â ni ar Messenger neu WhatsApp/ This is a broadcast‑only channel. Please contact us on Messenger or WhatsApp 👉07790 952 507",
+                    "entities": {
+                      "description": {},
+                      "url": {
+                        "urls": [
+                          {
+                            "display_url": "tfw.wales/help-and-conta…",
+                            "expanded_url": "https://tfw.wales/help-and-contact/rail/social-media",
+                            "indices": [
+                              0,
+                              23
+                            ],
+                            "url": "https://t.co/lgfHPEOvx3"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "profile_image_shape": "Circle",
+                  "profile_metadata": {
+                    "profile_interstitial_type": ""
+                  },
+                  "profile_translation": {
+                    "translator_type": "none"
+                  },
+                  "relationship_counts": {
+                    "followers": 26161,
+                    "following": 178
+                  },
+                  "relationship_perspectives": {
+                    "blocked_by": false,
+                    "blocking": false,
+                    "followed_by": false,
+                    "following": false,
+                    "live_following": false,
+                    "muting": false
+                  },
+                  "rest_id": "1042110457706938368",
+                  "super_follow_eligible": false,
+                  "super_followed_by": false,
+                  "super_following": false,
+                  "tipjar_settings": {},
+                  "tweet_counts": {
+                    "media_tweets": 30570,
+                    "tweets": 166969
+                  },
+                  "verification": {
+                    "verified": false
+                  },
+                  "website": {
+                    "url": "https://t.co/lgfHPEOvx3"
+                  }
+                }
+              }
+            },
+            "edit_control": {
+              "edit_tweet_ids": [
+                "2127787201865949275"
+              ],
+              "editable_until_msecs": "1796142575000",
+              "edits_remaining": "5",
+              "is_edit_eligible": false
+            },
+            "grok_translated_post_with_availability": {
+              "data": {
+                "associated_data": {},
+                "destination_language": "en",
+                "entities": {
+                  "hashtags": [],
+                  "symbols": [],
+                  "urls": [],
+                  "user_mentions": []
+                },
+                "source_language": "cy",
+                "translation": "We have arranged buses to run between Llandudno Junction and Blaenau Ffestiniog to help customers complete their journeys wherever possible at no additional cost.\n\nThese buses will be provided by Dilwyn and Llew Jones.\n\nThese services are in place until the end of the day."
+              },
+              "is_available": true
+            },
+            "has_birdwatch_notes": false,
+            "is_translatable": true,
+            "legacy": {
+              "bookmark_count": 0,
+              "bookmarked": false,
+              "conversation_control": {
+                "conversation_owner_results": {
+                  "result": {
+                    "__typename": "User",
+                    "core": {
+                      "screen_name": "tfwrail"
+                    }
+                  }
+                },
+                "policy": "ByInvitation"
+              },
+              "conversation_id_str": "2127787199475446118",
+              "created_at": "Tue Dec 01 15:29:35 +0000 2026",
+              "display_text_range": [
+                0,
+                271
+              ],
+              "entities": {},
+              "favorite_count": 0,
+              "favorited": false,
+              "full_text": "Rydym wedi trefnu bysiau i redeg rhwng Cyffordd Llandudno a Blaenau Ffestiniog i helpu cwsmeriaid i gwblhau teithiau lle bo hynny'n bosibl heb unrhyw gost ychwanegol.\n\nBydd y bysiau hyn ar gael gan Dilwyn a Llew Jones.\n\nMae'r gwasanaethau hyn ar waith tan ddiwedd y dydd.",
+              "id_str": "2127787201865949275",
+              "in_reply_to_screen_name": "tfwrail",
+              "in_reply_to_status_id_str": "2127787199475446118",
+              "in_reply_to_user_id_str": "1042110457706938368",
+              "is_quote_status": false,
+              "lang": "cy",
+              "quote_count": 0,
+              "reply_count": 2,
+              "retweet_count": 1,
+              "retweeted": false,
+              "user_id_str": "1042110457706938368"
+            },
+            "rest_id": "2127787201865949275",
+            "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
+            "unmention_data": {},
+            "views": {
+              "count": "700",
+              "state": "EnabledWithCount"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
