@@ -459,6 +459,8 @@ class Tweet(JSONTrait):
     possibly_sensitive: bool | None = None
     isQuoteStatus: bool = False
     isTranslatable: bool = False
+    # [start, end] of the part of rawContent X displays; None when X gives no range for
+    # rawContent, like a long tweet's note
     displayTextRange: list[int] | None = None
     inReplyToScreenName: str | None = None
     editControl: dict | None = None
@@ -483,6 +485,8 @@ class Tweet(JSONTrait):
 
         # x.com/i/status/{id} serves any tweet, for a placeholder author without username
         url = f"https://x.com/{tw_usr.username or 'i'}/status/{obj['id_str']}"
+        # a long tweet's text is its note; X's display_text_range is computed on the cut full_text
+        note_text = get_or(obj, "note_tweet.note_tweet_results.result.text", None)
         doc = Tweet(
             id=int(obj["id_str"]),
             id_str=obj["id_str"],
@@ -490,7 +494,7 @@ class Tweet(JSONTrait):
             date=email.utils.parsedate_to_datetime(obj["created_at"]),
             user=tw_usr,
             lang=obj["lang"],
-            rawContent=get_or(obj, "note_tweet.note_tweet_results.result.text", obj["full_text"]),
+            rawContent=note_text if note_text is not None else obj["full_text"],
             replyCount=obj["reply_count"],
             retweetCount=obj["retweet_count"],
             likeCount=obj["favorite_count"],
@@ -528,7 +532,7 @@ class Tweet(JSONTrait):
             possibly_sensitive=obj.get("possibly_sensitive"),
             isQuoteStatus=obj.get("is_quote_status", False),
             isTranslatable=obj.get("is_translatable", False),
-            displayTextRange=obj.get("display_text_range"),
+            displayTextRange=obj.get("display_text_range") if note_text is None else None,
             inReplyToScreenName=obj.get("in_reply_to_screen_name"),
             editControl=_parse_edit_control(obj),
             voiceInfo=obj.get("voice_info"),
@@ -541,6 +545,9 @@ class Tweet(JSONTrait):
             rt_msg = f"RT @{rt.user.username}: {rt.rawContent}"
             if doc.rawContent != rt_msg:
                 doc.rawContent = rt_msg
+                # issue #374 – X's range for a retweet covers its whole text, even what the
+                # retweeted tweet hides, which is in retweetedTweet.displayTextRange
+                doc.displayTextRange = [0, len(rt_msg)]
 
         return doc
 
