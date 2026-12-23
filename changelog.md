@@ -18,9 +18,12 @@
 - Fixed requests failing with an empty 404 in about one X session in ten, whose request signature didn't match the browser's (#400)
 - Fixed signing failing when X links a script bundle with a tilde in its URL (#386, by @AlvaroBalbin)
 - Fixed `displayTextRange` not matching `rawContent` on rebuilt retweets and long tweets (#392, by @benjaminham2006-hash)
+- Fixed working accounts being disabled for good on a 403 that gives no reason: they now cool down for 15 minutes (#402, by @alexander-schneider)
+- Fixed a timeout while an account is released leaving it locked for 15 minutes, and a cancelled write leaving the accounts database locked (#402, by @alexander-schneider)
 
 ### Improvements
 
+- API calls now send the headers of the web client's own requests instead of page-load ones, and accounts added from cookies send the logged-in marker the web client sends (#402, by @alexander-schneider)
 - A login X refuses with error 366 now suggests adding the account from browser cookies with `add_cookie` (#398)
 
 **Full Changelog**: https://github.com/vladkens/twscrape/compare/v0.21.1...v0.22.0
