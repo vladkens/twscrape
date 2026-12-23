@@ -151,6 +151,7 @@ class API:
         raise_when_no_account=False,
         wait_timeout: float | None = None,
         wait_interval: float = 5.0,
+        deactivate_on_403=True,
     ):
         if isinstance(pool, AccountsPool):
             self.pool = pool
@@ -160,12 +161,14 @@ class API:
                 raise_when_no_account=raise_when_no_account,
                 wait_timeout=wait_timeout,
                 wait_interval=wait_interval,
+                deactivate_on_403=deactivate_on_403,
             )
         else:
             self.pool = AccountsPool(
                 raise_when_no_account=raise_when_no_account,
                 wait_timeout=wait_timeout,
                 wait_interval=wait_interval,
+                deactivate_on_403=deactivate_on_403,
             )
 
         self.proxy = proxy

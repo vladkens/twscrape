@@ -620,9 +620,23 @@ async def test_ban_32_marks_account_inactive(client_fixture: CF):
     await client.__aexit__(None, None, None)
 
 
-async def test_403_no_errors_cools_account(client_fixture: CF):
-    # a bare 403 also comes to working accounts: cooled for 15 minutes, not deactivated
+async def test_403_no_errors_marks_account_inactive(client_fixture: CF):
     pool, client, mock = client_fixture
+    await client.__aenter__()
+
+    mock.add_response(status_code=403, json={})
+    mock.add_response(json={"ok": True})
+
+    rep = await client.get(URL)
+    assert rep is not None
+    assert "user1" in await get_inactive(pool)
+
+    await client.__aexit__(None, None, None)
+
+
+async def test_403_no_errors_cools_account_when_asked(client_fixture: CF):
+    pool, client, mock = client_fixture
+    pool.deactivate_on_403 = False
     await client.__aenter__()
 
     mock.add_response(status_code=403, json={})

@@ -47,8 +47,11 @@ class AccountsPool:
         raise_when_no_account=False,
         wait_timeout: float | None = None,
         wait_interval: float = 5.0,
+        deactivate_on_403=True,
     ):
         self._db_file = db_file
+        # False cools an account for 15 minutes on a 403 without a reason instead of deactivating it
+        self.deactivate_on_403 = deactivate_on_403
         self._login_config = login_config or LoginConfig()
         self._raise_when_no_account = raise_when_no_account
         # When every active account is momentarily locked (in-use or rate-limited),
