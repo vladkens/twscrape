@@ -3,6 +3,7 @@ import os
 import random
 from abc import ABC, abstractmethod
 from typing import Any, Literal, Protocol, cast
+from urllib.parse import urlparse
 
 from curl_cffi.const import CurlECode
 from curl_cffi.requests import AsyncSession, BrowserTypeLiteral
@@ -208,6 +209,29 @@ def _resolve_dns_on_proxy(proxy: str | None) -> str | None:
     return proxy
 
 
+def _fetch_headers(method: str, url: str) -> dict[str, str | None]:
+    # the web client's fetch() headers on API calls: the browser profile describes a page load,
+    # which contradicts its fingerprint; None drops a profile header (alexander-schneider/twscrape#28)
+    u = urlparse(url)
+    if not u.path.startswith(("/i/api/", "/1.1/")):
+        return {}
+
+    headers: dict[str, str | None] = {
+        "accept": "*/*",
+        "sec-fetch-site": "same-site" if (u.hostname or "").startswith("api.") else "same-origin",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-dest": "empty",
+        "priority": "u=1, i",
+        "referer": "https://x.com/",
+        "upgrade-insecure-requests": None,
+        "sec-fetch-user": None,
+    }
+    if method.upper() == "POST":
+        headers["origin"] = "https://x.com"
+
+    return headers
+
+
 class CurlClient(HttpClient):
     backend = "curl"
 
@@ -232,6 +256,7 @@ class CurlClient(HttpClient):
         return self._session.headers
 
     async def request(self, method: HttpMethod, url: str, **kwargs) -> Response:
+        kwargs["headers"] = {**_fetch_headers(method, url), **(kwargs.get("headers") or {})}
         for attempt in range(_CURL_MAX_RETRIES):
             try:
                 return await self._wrap(self._session.request(method, url, **kwargs))

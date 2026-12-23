@@ -82,6 +82,10 @@ class Account(JSONTrait):
         headers["x-twitter-client-language"] = "en"
         if "ct0" in self.cookies:
             headers["x-csrf-token"] = self.cookies["ct0"]
+        # the web client sends it while logged in; login sets it, cookie accounts lacked it
+        # (alexander-schneider/twscrape#54)
+        if "auth_token" in self.cookies:
+            headers["x-twitter-auth-type"] = "OAuth2Session"
 
         seed = int(hashlib.sha256(self.username.encode()).hexdigest()[:8], 16)
         return _make_http_client(proxy=proxy, headers=headers, cookies=self.cookies, seed=seed)

@@ -241,18 +241,24 @@ class QueueClient:
             return
 
         ctx, self.ctx, self.req_count = self.ctx, None, 0
-        username = ctx.acc.username
-        await ctx.aclose()
+        # the lease ends first and shielded: a cancellation (a caller's timeout) must not leave the
+        # 15-minute in-use lock (alexander-schneider/twscrape#35)
+        try:
+            await asyncio.shield(self._end_lease(ctx, reset_at, inactive, msg))
+        finally:
+            await ctx.aclose()
 
+    async def _end_lease(self, ctx: Ctx, reset_at: int, inactive: bool, msg: str | None):
+        username = ctx.acc.username
         if inactive:
             await self.pool.mark_inactive(username, msg)
             return
 
         if reset_at > 0:
-            await self.pool.lock_until(ctx.acc.username, self.queue, reset_at, ctx.req_count)
+            await self.pool.lock_until(username, self.queue, reset_at, ctx.req_count)
             return
 
-        await self.pool.unlock(ctx.acc.username, self.queue, ctx.req_count)
+        await self.pool.unlock(username, self.queue, ctx.req_count)
 
     async def _get_ctx(self) -> Ctx | None:
         if self.ctx:
@@ -352,9 +358,11 @@ class QueueClient:
             await self._close_ctx(-1, inactive=True, msg=err_msg)
             raise HandledError()
 
+        # a bare 403 also comes to working accounts: cool the queue, explicit errors above deactivate
+        # (alexander-schneider/twscrape#15)
         if err_msg == "OK" and rep.status_code == 403:
-            logger.warning(f"Session expired or banned: {request_log}")
-            await self._close_ctx(-1, inactive=True, msg=None)
+            logger.warning(f"Forbidden without a reason, cooling for 15 minutes: {request_log}")
+            await self._close_ctx(utc.ts() + 60 * 15)
             raise HandledError()
 
         # This gate names the account state directly, so no extra suspension check is needed.

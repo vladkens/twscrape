@@ -141,8 +141,11 @@ class DB:
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):
         if self.conn:
-            await self.conn.commit()
-            await self.conn.close()
+            # closed even when the commit is cancelled: an open connection locks out other writers
+            try:
+                await self.conn.commit()
+            finally:
+                await self.conn.close()
 
 
 @lock_retry()
