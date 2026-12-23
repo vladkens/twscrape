@@ -216,12 +216,12 @@ def js_round(value: float) -> int:
 
 
 def js_to_fixed(value: float, digits: int) -> float:
-    # JS Number(value.toFixed(digits)): from the exact binary value, a tie rounds up
+    # JS Number(value.toFixed(digits)): from the exact binary value, a tie rounds away from zero
     scale = Decimal(10) ** digits
-    scaled = Decimal(value) * scale
+    scaled = Decimal(abs(value)) * scale
     lower = scaled.to_integral_value(rounding=ROUND_FLOOR)
     n = lower + 1 if scaled - lower >= Decimal("0.5") else lower
-    return float(n / scale)
+    return math.copysign(float(n / scale), value)
 
 
 def matrix_numbers(value: float) -> list[float]:

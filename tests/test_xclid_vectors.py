@@ -4,7 +4,7 @@ from pathlib import Path
 
 import bs4
 
-from twscrape.xclid import animation_key, parse_anim_arr, parse_vk_bytes
+from twscrape.xclid import animation_key, js_to_fixed, parse_anim_arr, parse_vk_bytes
 
 DATA = Path(__file__).parent / "xclid-vectors"
 INDICES = [14, 20, 19, 30]  # the key-byte indices of the recorded ondemand.s script
@@ -26,3 +26,8 @@ def test_animation_keys_match_chromium():
 
     assert len(vectors) == 1000
     assert mismatches == []
+
+
+def test_js_to_fixed_rounds_ties_away_from_zero():
+    # (0.125).toFixed(2) is "0.13" and (-0.125).toFixed(2) is "-0.13"; 0.145 is below a tie in binary
+    assert [js_to_fixed(x, 2) for x in (0.125, -0.125, -0.375, 0.145)] == [0.13, -0.13, -0.38, 0.14]
