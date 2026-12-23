@@ -754,17 +754,23 @@ def test_media_without_a_key_x_always_sends_is_a_parse_error(key):
 
 def test_card_images_are_binding_images():
     # a card's image is a binding value (url, width, height, sometimes alt), not a media entity
-    photos = [
-        getattr(t.card, "photo", None)
+    tweets = [
+        x
         for name in sorted(os.listdir(DATA_DIR))
         for t in parse_tweets(fake_rep(name).json())
+        for x in (t, t.quotedTweet, t.retweetedTweet)
+        if x
     ]
+    photos = [getattr(t.card, "photo", None) for t in tweets]
     images = [x for x in photos if isinstance(x, CardImage)]
     assert len(images) > 0
     for x in images:
         assert x.url.startswith("https://")
         assert x.width > 0 and x.height > 0
-    assert any(x.alt for x in images)
+        assert x.alt is None or isinstance(x.alt, str)
+
+    img = {"url": "https://pbs.twimg.com/card_img/1/a", "width": 2, "height": 1, "alt": "A"}
+    assert CardImage.parse(img).alt == "A"
     # only a unified card carries a media entity
     for x in photos:
         if isinstance(x, MediaPhoto):
