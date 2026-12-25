@@ -1229,7 +1229,7 @@ def _placeholder_user(user_id: str, screen_name: str = "", name: str = "") -> di
     """
     Flat user for an author X sent without a profile, parseable by User.parse. Counts are 0
     and User.created is the Unix epoch. X sends every real user with an avatar URL, so the
-    empty profileImageUrl marks a placeholder (see readme).
+    empty profileImageUrl marks a placeholder (see docs/api.md).
     """
     core = {"screen_name": screen_name, "name": name}
     return to_old_obj({"__typename": "User", "rest_id": user_id, "core": core})
