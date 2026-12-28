@@ -24,6 +24,16 @@ def test_cookies_parse():
 
     assert parse_cookies('{"abc": 123}') == {"abc": "123"}
 
+    # A plain Cookie header must not be mistaken for a base64 export:
+    # b64decode() discards ';' and spaces, and this header happens to
+    # decode to valid UTF-8 garbage.
+    assert parse_cookies("a=1; b=2; c=3; d=4") == {
+        "a": "1",
+        "b": "2",
+        "c": "3",
+        "d": "4",
+    }
+
     with pytest.raises(ValueError, match="Invalid cookie value"):
         val = "{invalid}"
         assert parse_cookies(val) == {}
