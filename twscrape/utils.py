@@ -424,11 +424,15 @@ def print_table(rows: list[dict], hr_after=False):
 
 
 def parse_cookies(val: str) -> dict[str, str]:
-    # Decode base64 exports when possible.
-    try:
-        val = base64.b64decode(val).decode()
-    except Exception:
-        pass
+    # Decode base64 exports when possible. Only a single base64 token
+    # qualifies: b64decode() otherwise discards characters like ';' and
+    # spaces, so a plain Cookie header can decode to valid UTF-8 garbage
+    # (e.g. "a=1; b=2; c=3; d=4") and never reach the header parser.
+    if re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", val.strip()):
+        try:
+            val = base64.b64decode(val.strip(), validate=True).decode()
+        except Exception:
+            pass
 
     # Parse JSON or fall back to a Cookie header.
     try:
