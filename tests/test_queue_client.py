@@ -412,6 +412,139 @@ async def test_rate_limit_locks_account_and_switches(client_fixture: CF):
     await client.__aexit__(None, None, None)
 
 
+async def test_rate_limit_zero_with_data_returns_response_and_locks(client_fixture: CF):
+    # https://github.com/vladkens/twscrape/issues/426
+    pool, client, mock = client_fixture
+    await client.__aenter__()
+    before_ctx = client.ctx
+
+    future_ts = utc.ts() + 900
+    payload = {"data": {"user": {"id": "1"}}}
+    mock.add_response(
+        json=payload,
+        headers={"x-rate-limit-remaining": "0", "x-rate-limit-reset": str(future_ts)},
+    )
+    mock.add_response(json={"data": {"user": {"id": "2"}}})
+
+    rep1 = await client.get(URL)
+    assert rep1 is not None
+    assert rep1.json() == payload
+    assert getattr(rep1, "__username", None) == "user1"
+    assert client.ctx is None
+    assert before_ctx is not None and before_ctx.req_count == 1
+
+    user1 = await pool.get("user1")
+    assert int(user1.locks["SearchTimeline"].timestamp()) == future_ts
+    assert user1.stats["SearchTimeline"] == 1
+
+    rep2 = await client.get(URL)
+    assert rep2 is not None
+    assert rep2.json() == {"data": {"user": {"id": "2"}}}
+    assert getattr(rep2, "__username", None) == "user2"
+
+    await client.__aexit__(None, None, None)
+
+    user1 = await pool.get("user1")
+    assert int(user1.locks["SearchTimeline"].timestamp()) == future_ts
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        {"code": 131, "message": "Dependency: Internal error"},
+        {"code": 88, "message": "Rate limit exceeded"},
+    ],
+)
+async def test_rate_limit_zero_with_data_and_non_fatal_error_returns_response(
+    client_fixture: CF, error
+):
+    pool, client, mock = client_fixture
+    async with client:
+        future_ts = utc.ts() + 900
+        payload = {"data": {"user": {"id": "1"}}, "errors": [error]}
+        mock.add_response(
+            json=payload,
+            headers={"x-rate-limit-remaining": "0", "x-rate-limit-reset": str(future_ts)},
+        )
+        mock.add_response(json={"data": {"user": {"id": "2"}}})
+
+        rep = await client.get(URL)
+        assert rep is not None
+        assert rep.json() == payload
+        assert client.ctx is None
+
+        user1 = await pool.get("user1")
+        assert user1.active
+        assert int(user1.locks["SearchTimeline"].timestamp()) == future_ts
+        assert user1.stats["SearchTimeline"] == 1
+
+
+@pytest.mark.parametrize(
+    "status, body",
+    [
+        (429, {"data": {"user": {"id": "1"}}}),
+        (500, {"data": {"user": {"id": "1"}}}),
+        (200, {}),
+        (200, {"data": None}),
+        (
+            200,
+            {
+                "data": {"user": {}},
+                "errors": [{"message": "DeadlineExceeded: Unspecified"}],
+            },
+        ),
+        (200, {"errors": [{"code": 88, "message": "Rate limit exceeded"}]}),
+        (200, {"errors": [{"code": 131, "message": "Dependency: Internal error"}]}),
+    ],
+)
+async def test_rate_limit_zero_without_valid_data_rotates(client_fixture: CF, status, body):
+    pool, client, mock = client_fixture
+    await client.__aenter__()
+
+    future_ts = utc.ts() + 900
+    mock.add_response(
+        status_code=status,
+        json=body,
+        headers={"x-rate-limit-remaining": "0", "x-rate-limit-reset": str(future_ts)},
+    )
+    mock.add_response(json={"data": {"user": {"id": "2"}}})
+
+    rep = await client.get(URL)
+    assert rep is not None
+    assert rep.json() == {"data": {"user": {"id": "2"}}}
+    assert getattr(rep, "__username", None) == "user2"
+
+    user1 = await pool.get("user1")
+    assert user1.active
+    assert int(user1.locks["SearchTimeline"].timestamp()) == future_ts
+    assert user1.stats.get("SearchTimeline", 0) == 0
+
+    await client.__aexit__(None, None, None)
+
+
+@pytest.mark.parametrize("data", [{}, {"user": {}}])
+async def test_rate_limit_zero_returns_valid_empty_result(client_fixture: CF, data):
+    pool, client, mock = client_fixture
+    await client.__aenter__()
+
+    future_ts = utc.ts() + 900
+    mock.add_response(
+        json={"data": data},
+        headers={"x-rate-limit-remaining": "0", "x-rate-limit-reset": str(future_ts)},
+    )
+    mock.add_response(json={"data": {"user": {"id": "2"}}})
+    rep = await client.get(URL)
+    assert rep is not None
+    assert rep.json() == {"data": data}
+    assert client.ctx is None
+
+    user1 = await pool.get("user1")
+    assert int(user1.locks["SearchTimeline"].timestamp()) == future_ts
+    assert user1.stats["SearchTimeline"] == 1
+
+    await client.__aexit__(None, None, None)
+
+
 RATE_LIMIT_88 = {"errors": [{"code": 88, "message": "Rate limit exceeded"}]}
 
 
