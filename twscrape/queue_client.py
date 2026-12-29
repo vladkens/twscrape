@@ -327,7 +327,14 @@ class QueueClient:
             raise GqlFeaturesOutdatedError(f"Update GQL_FEATURES in api.py: {err_msg}")
 
         # general api rate limit
-        if limit_remaining == 0 and limit_reset > 0:
+        # Keep successful GraphQL answers, including valid empty results; lock after checking them.
+        valid_empty = (
+            rep.status_code == 200
+            and not errors
+            and isinstance(res, dict)
+            and isinstance(res.get("data"), dict)
+        )
+        if limit_remaining == 0 and limit_reset > 0 and not has_data(rep, res) and not valid_empty:
             logger.debug(f"Rate limited: {request_log}")
             await self._close_ctx(limit_reset)
             raise HandledError()
@@ -447,6 +454,13 @@ class QueueClient:
 
                 ctx.req_count += 1  # count only successful
                 ctx.fails = dict.fromkeys(ctx.fails, 0)  # budget is per request, not per crawl
+
+                # The last allowed request can succeed; the next one needs another account.
+                if int(rep.headers.get("x-rate-limit-remaining", -1)) == 0:
+                    limit_reset = int(rep.headers.get("x-rate-limit-reset", -1))
+                    if limit_reset > 0:
+                        logger.debug(f"Rate limited: {rep.status_code:3d} - {req_id(rep)}")
+                        await self._close_ctx(limit_reset)
                 return rep
             except GqlFeaturesOutdatedError as e:
                 # X names the flags it wants, so set them and retry once. GQL_FEATURES still
