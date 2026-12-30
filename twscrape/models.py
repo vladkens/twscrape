@@ -925,17 +925,22 @@ def _parse_card_extract_str(values: list[dict], key: str):
 
 
 def _parse_card_extract_title(values: list[dict]):
-    new_values, pretenders = [], []
-    # title is trimmed to 70 chars, so try to find the longest text in alt_text
+    new_values, title, alt_texts = [], "", []
+    # use title when present; fall back to the longest alt_text only without one
     for x in values:
         k = x["key"]
-        if k == "title" or k.endswith("_alt_text"):
-            pretenders.append(x["value"]["string_value"])
+        if k == "title":
+            title = title or x["value"]["string_value"]
+        elif k.endswith("_alt_text"):
+            alt_texts.append(x["value"]["string_value"])
         else:
             new_values.append(x)
 
-    pretenders = sorted(pretenders, key=lambda x: len(x), reverse=True)
-    return pretenders[0] if pretenders else "", new_values
+    if title:
+        return title, new_values
+
+    alt_texts.sort(key=len, reverse=True)
+    return alt_texts[0] if alt_texts else "", new_values
 
 
 def _parse_card_extract_largest_photo(values: list[dict]):

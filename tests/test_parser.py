@@ -803,6 +803,34 @@ def test_trending_card_media_id_from_id():
     assert card.photo.expandedUrl == ""
 
 
+def test_card_title_prefers_title_over_alt_text():
+    # https://github.com/vladkens/twscrape/issues/429
+    # Tweet 2082640276389249363 has a 53-char title and 104-char image alt text
+    tweets = {x.id: x for x in parse_tweets(fake_rep("_issue_315").json())}
+    card = tweets[2082640276389249363].card
+    assert isinstance(card, SummaryCard)
+    assert card.title == "GitHub - xdevplatform/chat-xdk: X Chat encryption SDK"
+
+    # Without a title (missing or empty), fall back to the longest *_alt_text binding
+    def binding(key: str, value: str) -> dict:
+        return {"key": key, "value": {"type": "STRING", "string_value": value}}
+
+    title, rest = models._parse_card_extract_title(
+        [
+            binding("title", ""),
+            binding("summary_photo_image_alt_text", "short alt"),
+            binding("photo_image_full_size_alt_text", "longer fallback alt text"),
+            binding("description", "keep me"),
+        ]
+    )
+    assert title == "longer fallback alt text"
+    assert [x["key"] for x in rest] == ["description"]
+
+    title, rest = models._parse_card_extract_title([binding("description", "keep me")])
+    assert title == ""
+    assert [x["key"] for x in rest] == ["description"]
+
+
 def test_media_short_url_in_tweet_text():
     # X appends the media's t.co to the legacy text. A long tweet's rawContent is its note text,
     # and X puts the link in one of the two: the legacy text may be cut before it
